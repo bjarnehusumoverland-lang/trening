@@ -3,7 +3,7 @@
   const { esc, $$ } = UI;
   const S = () => Store.S;
 
-  const subnav = () => `<div class="subnav"><div class="seg big">${[['samling', 'Samling'], ['vekt', 'Vekt'], ['stat', 'Statistikk']].map(([k, n]) => `<button class="${App.sub.fremgang === k ? 'on' : ''}" data-a="go" data-tab="fremgang" data-sub="${k}">${n}</button>`).join('')}</div></div>`;
+  const subnav = () => `<div class="subnav"><div class="seg big">${[['samling', 'Samling'], ['vaner', 'Vaner'], ['vekt', 'Vekt'], ['stat', 'Statistikk']].map(([k, n]) => `<button class="${App.sub.fremgang === k ? 'on' : ''}" data-a="go" data-tab="fremgang" data-sub="${k}">${n}</button>`).join('')}</div></div>`;
 
   // Utsnitt av fjellheimen for hver ting som kan låses opp
   const THUMB = {
@@ -85,6 +85,31 @@
       <section class="card card-tight">${all.length ? `<div class="list">${all.slice().reverse().slice(0, 30).map(w => `<div class="li"><span class="grow"><span class="t num" style="display:block">${UI.nf1(w.kg)} kg</span><span class="s">${D.pretty(w.d)}</span></span><button class="icon-btn" data-a="wDel" data-d="${w.d}" aria-label="Slett måling">${ic('trash')}</button></div>`).join('')}</div>` : '<p class="empty">Registrer vekta di når det passer. Et anslag holder.</p>'}</section>`;
   }
 
+  // Vaner og gode valg: det som er fint å registrere, men som ikke skal ligge som en liste på I dag.
+  function vaner() {
+    const s = S(); const t = D.today(); const L = s.habitLog[t] || [];
+    const hs = s.habits.filter(h => h.on);
+    const days = Array.from({ length: 7 }, (_, i) => D.add(t, i - 6));
+    const done = hs.filter(h => L.includes(h.id)).length;
+    const m = D.month(t); const cons = E.constellationFor(m); const stars = E.starsInMonth(m);
+    const rows = hs.map(h => {
+      const on = L.includes(h.id); const st = E.habitStreak(h.id);
+      const n30 = Object.keys(s.habitLog).filter(d => s.habitLog[d].includes(h.id) && D.diff(d, t) < 30).length;
+      return `<button class="li tap" data-a="habit" data-id="${h.id}" style="width:100%;text-align:left"><span class="ck ${on ? 'on' : ''}">${ic('check')}</span>
+        <span class="grow"><span class="t" style="display:block">${esc(h.n)}</span><span class="days7" aria-label="${n30} av de siste 30 dagene">${days.map(d => `<i class="${(s.habitLog[d] || []).includes(h.id) ? 'on' : ''}${d === t ? ' t' : ''}"></i>`).join('')}</span></span>
+        ${st ? `<span class="streak ${st >= 3 ? 'hot' : ''}">${ic('flame')} ${st}</span>` : ''}</button>`;
+    }).join('');
+    return `<p class="muted" style="font-size:.92rem;margin:0 4px 12px">Små ting som teller, når du vil. Hver vane gir +${DATA.HM.habit} hm, og hvert gode valg tenner en stjerne.</p>
+      <div class="section-h" style="margin-top:6px"><h2>Vaner i dag</h2><span class="faint num" style="font-weight:600">${done} av ${hs.length}</span></div>
+      <section class="card card-tight">${hs.length ? `<div class="list">${rows}</div>` : '<p class="empty">Ingen vaner er slått på.</p>'}
+        <p class="faint" style="font-size:.8rem;padding:6px 2px 2px">Prikkene viser de siste sju dagene.</p></section>
+      <div class="section-h"><h2>Gode valg</h2><span class="faint num" style="font-weight:600">${stars} ${stars === 1 ? 'stjerne' : 'stjerner'} i ${D.MONTHS[+m.slice(5) - 1]}</span></div>
+      <section class="card card-tight">
+        <div class="cons-now"><div class="cons">${consSvg(cons, Math.min(stars, cons.s.length))}</div><div><b>${esc(cons.n)}</b><div class="faint" style="font-size:.86rem">${stars >= cons.s.length ? 'Fullført denne måneden' : stars + ' av ' + cons.s.length + ' stjerner tent'}</div></div></div>
+        <div class="list">${s.choices.map(c => App.choiceRow(c, t)).join('')}</div></section>
+      <button class="link-btn mt" data-a="settings" style="margin-left:4px">Endre vaner og gode valg ${ic('chev')}</button>`;
+  }
+
   function stat() {
     const st = E.stats(); const total = Store.totalHm();
     const wk = E.weeks(12).map((w, i, a) => ({ v: w.n, t: 'u' + D.weekNo(w.ws), full: w.full, hi: i === a.length - 1 }));
@@ -104,15 +129,13 @@
       <section class="card"><div class="balance">${E.ORDER.map(g => `<div class="bal"><span>${esc(DATA.GROUPS[g])}</span><div class="bar"><i class="${gs[g].need > 0.6 ? 'low' : ''}" style="width:${gs[g].load / maxL * 100}%"></i></div><b>${Math.round(gs[g].load)}</b></div>`).join('')}</div>
         <p class="faint mt" style="font-size:.84rem">Sett per muskelgruppe (forrige uke teller halvt). Oransje er det som trenger litt mer, og det prioriterer forslagene.</p></section>
       <div class="section-h"><h2>Rekorder</h2></div>
-      <section class="card card-tight">${lifts.length ? `<div class="list">${lifts.map(x => `<button class="li tap" data-a="exInfo" data-id="${x.ex.id}" style="width:100%;text-align:left"><span class="grow"><span class="t" style="display:block">${esc(x.ex.n)}</span><span class="s">${UI.nf(x.b.w)} kg × ${x.b.r} · ${D.rel(x.b.d)}</span></span><span class="pill okker">${UI.nf(Math.round(x.b.v))} kg 1RM</span></button>`).join('')}</div>` : '<p class="empty">Rekordene dine dukker opp her etter de første øktene.</p>'}</section>
-      <div class="section-h"><h2>Vaner</h2></div>
-      <section class="card card-tight"><div class="list">${s.habits.map(h => { const cur = E.habitStreak(h.id); const days = Object.keys(s.habitLog).filter(d => s.habitLog[d].includes(h.id) && D.diff(d, D.today()) < 30).length; return `<div class="li"><span class="grow"><span class="t" style="display:block">${esc(h.n)}</span><span class="s">${days} av siste 30 dager</span></span><span class="streak ${cur >= 3 ? 'hot' : ''}">${ic('flame')} ${cur}</span></div>`; }).join('')}</div></section>`;
+      <section class="card card-tight">${lifts.length ? `<div class="list">${lifts.map(x => `<button class="li tap" data-a="exInfo" data-id="${x.ex.id}" style="width:100%;text-align:left"><span class="grow"><span class="t" style="display:block">${esc(x.ex.n)}</span><span class="s">${UI.nf(x.b.w)} kg × ${x.b.r} · ${D.rel(x.b.d)}</span></span><span class="pill okker">${UI.nf(Math.round(x.b.v))} kg 1RM</span></button>`).join('')}</div>` : '<p class="empty">Rekordene dine dukker opp her etter de første øktene.</p>'}</section>`;
   }
 
   Views.fremgang = () => {
     const sub = App.sub.fremgang;
-    return `<header class="top"><div><h1 class="display">${{ samling: 'Samlingen din', vekt: 'Vekt', stat: 'Statistikk' }[sub]}</h1></div><button class="avatar" data-a="settings" aria-label="Innstillinger">${ic('settings')}</button></header>
-      ${subnav()}${{ samling, vekt, stat }[sub]()}`;
+    return `<header class="top"><div><h1 class="display">${{ samling: 'Samlingen din', vaner: 'Vaner og valg', vekt: 'Vekt', stat: 'Statistikk' }[sub]}</h1></div><button class="avatar" data-a="settings" aria-label="Innstillinger">${ic('settings')}</button></header>
+      ${subnav()}${({ samling, vaner, vekt, stat }[sub] || samling)()}`;
   };
 
   A.wRange = el => { App.wRange = +el.dataset.v; App.render(); };

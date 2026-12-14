@@ -117,51 +117,56 @@
     return `<button class="qrow" data-a="choice" data-id="${c.id}">${ic(choiceIcon(c.id))}<span class="grow"><span class="t">${esc(c.n)}</span></span>${n ? `<span class="meta star">${ic('star')} ${n}</span>` : ''}<span class="add">${ic('plus')}</span></button>`;
   }
   App.choiceRow = choiceRow;
-  function quick() {
-    const s = S(); const t = D.today();
-    const cs = s.choices.slice(0, 2);
-    const lastW = s.weights.slice().sort((a, b) => a.d < b.d ? -1 : 1).pop();
-    return `<div class="section-h"><h2>Logg</h2><button class="link" data-a="quick">Mer</button></div>
-      <section class="card card-tight"><div class="list">
-        ${cs.map(c => choiceRow(c, t)).join('')}
-        <button class="qrow" data-a="weight">${ic('scale')}<span class="grow"><span class="t">Vekt</span>${lastW ? `<span class="s">Sist ${D.rel(lastW.d)}</span>` : ''}</span>${lastW ? `<span class="meta">${UI.nf1(lastW.kg)} kg</span>` : ''}<span class="add">${ic('plus')}</span></button>
-        <button class="qrow" data-a="logWorkout">${ic('stone')}<span class="grow"><span class="t">Økt gjort uten appen</span></span><span class="add">${ic('plus')}</span></button>
-      </div></section>`;
-  }
-
-  function habits() {
-    const s = S(); const t = D.today(); const L = s.habitLog[t] || [];
-    const hs = s.habits.filter(h => h.on); if (!hs.length) return '';
-    const done = hs.filter(h => L.includes(h.id)).length;
-    return `<div class="section-h"><h2>Vaner i dag</h2><span class="faint num" style="font-weight:600">${done} av ${hs.length}</span></div>
-      <section class="card card-tight"><div class="list">${hs.map(h => {
-        const on = L.includes(h.id); const st = E.habitStreak(h.id);
-        return `<button class="li tap" data-a="habit" data-id="${h.id}" style="width:100%;text-align:left"><span class="ck ${on ? 'on' : ''}">${ic('check')}</span><span class="grow"><span class="t" style="display:block">${esc(h.n)}</span></span>${st ? `<span class="streak ${st >= 3 ? 'hot' : ''}">${ic('flame')} ${st}</span>` : ''}</button>`;
-      }).join('')}</div></section>`;
-  }
-
-  function home() {
+  // Én liten ting hjemme: dagens ekstraoppgave. Vaskeplanen og rutinene ligger i Husplanen.
+  function smallThing() {
     const s = S(); const t = D.today(); const H = s.house;
-    const i = E.extraIndex(t); const ex = DATA.EXTRA[i]; const log = H.extraLog[t] || {};
-    const rl = H.routineLog[t] || [];
-    const cl = E.cleanToday();
-    const n = E.extrasDone(); const next = [7, 14, 28, 56].find(x => x > n);
-    const check = (on, a, attrs, t1, t2) => `<button class="li tap slim ${on ? 'on' : ''}" data-a="${a}" ${attrs} style="width:100%;text-align:left"><span class="ck ${on ? 'on' : ''}">${ic('check')}</span><span class="grow"><span class="t" style="display:block">${t1}</span>${t2 ? `<span class="s">${t2}</span>` : ''}</span></button>`;
-    const routines = H.routines.map(r => check(rl.includes(r.id), 'routine', `data-id="${r.id}"`, esc(r.n))).join('');
-    const cleanRow = it => check(it.done, 'clean', `data-key="${it.key}"`, esc(it.name), esc(it.room.name) + ' · ca. ' + it.min + ' min');
-    const clean = !H.setup ? '' : cl.today.length || cl.earlier.length
-      ? `<div class="sub-lbl">Vask</div>${cl.today.map(cleanRow).join('')}${cl.earlier.length ? `<div class="sub-lbl" style="border-top:0;padding-top:8px;font-weight:500">Fra tidligere i uka, når det passer</div>${cl.earlier.slice(0, 3).map(cleanRow).join('')}` : ''}`
-      : `<div class="sub-lbl">Vask</div><p class="faint" style="font-size:.9rem;padding:6px 2px 4px">Ingen vask på planen i dag.</p>`;
-    return `<div class="section-h"><h2>Hjemme</h2><button class="link" data-a="go" data-tab="hjem">Husplanen</button></div>
-      <section class="card extra ${log.done ? 'done' : ''}">
-        <div class="flex space"><span class="eyebrow">Ekstraoppgave · ca. 10 min</span>${log.done ? `<span class="pill mose">${ic('check')} Gjort</span>` : ''}</div>
+    const ex = DATA.EXTRA[E.extraIndex(t)]; const done = !!(H.extraLog[t] || {}).done;
+    const cl = H.setup ? E.cleanToday() : null; const left = cl ? cl.today.filter(x => !x.done).length : 0;
+    const link = !H.setup ? `<button class="tune-btn" data-a="houseSetup">Lag en vaskeplan ${ic('chev')}</button>`
+      : left ? `<button class="tune-btn" data-a="go" data-tab="hjem">${left} ${left === 1 ? 'vaskeoppgave' : 'vaskeoppgaver'} i dag ${ic('chev')}</button>`
+      : `<button class="tune-btn" data-a="go" data-tab="hjem">Husplanen ${ic('chev')}</button>`;
+    return `<section class="card extra ${done ? 'done' : ''}">
+        <div class="flex space"><span class="eyebrow">Én liten ting hjemme · ca. 10 min</span>${done ? `<span class="pill mose">${ic('check')} Gjort</span>` : ''}</div>
         <h3>${esc(ex.n)}</h3>
-        ${next ? `<p class="faint" style="font-size:.86rem">${n} av ${next} mot merket «${({ 7: 'Sju små løft', 14: 'God flyt', 28: 'Hjemmebane', 56: 'Ordensmester' })[next]}»</p>` : ''}
-        <div class="btn-row">${log.done ? `<button class="btn ghost small" data-a="houseExtra">Angre</button>` : `<button class="btn mose" data-a="houseExtra">${ic('check')} Gjort</button><button class="btn soft" data-a="extraSwap">${ic('swap')} Bytt</button>`}</div>
-        ${log.done ? '' : `<button class="ig-hint" data-a="igang" data-kind="extra">Står det stille? <b>Hjelp meg i gang</b></button>`}
-      </section>
-      <section class="card card-tight"><div class="list"><div class="sub-lbl">Daglige rutiner</div>${routines}${clean}</div>
-        ${H.setup ? '' : `<div class="sub-lbl">Vask</div><p class="faint" style="font-size:.9rem;padding:4px 2px 0">Fortell hvor mange rom du har, så fordeler appen vasken jevnt utover uka.</p><button class="btn soft block mt" data-a="houseSetup">Sett opp boligen</button>`}</section>`;
+        <div class="btn-row">${done ? `<button class="btn ghost small" data-a="houseExtra">Angre</button>` : `<button class="btn mose" data-a="houseExtra">${ic('check')} Gjort</button><button class="btn soft" data-a="extraSwap">${ic('swap')} Bytt</button>`}</div>
+        <div class="tune-row">${link}${done ? '' : `<button class="tune-btn" data-a="igang" data-kind="extra">Hjelp meg i gang</button>`}</div>
+      </section>`;
+  }
+
+  // Det du allerede har gjort i dag, samlet per slag. En liste over det som er gjort, ikke det som gjenstår.
+  const KIND = {
+    workout: { ic: 'stone' }, week: { ic: 'cairn', t: () => 'Full ukevarde' }, start: { ic: 'peak', t: () => 'Du startet Driv' },
+    choice: { ic: 'star', t: (n, es) => n === 1 ? es[0].label : n + ' gode valg' },
+    habit: { ic: 'leaf', t: (n, es) => { if (n !== 1) return n + ' vaner'; const id = (es[0].ref || '').split(':')[2]; const h = S().habits.find(x => x.id === id); return h ? h.n : 'Én vane'; } },
+    extra: { ic: 'broom', t: (n, es) => es[0].label || 'Dagens lille ting' },
+    routine: { ic: 'check', t: n => n === 1 ? 'Én daglig rutine' : n + ' daglige rutiner' },
+    clean: { ic: 'broom', t: n => n === 1 ? 'Én vaskeoppgave' : n + ' vaskeoppgaver' },
+    maint: { ic: 'house', t: n => n === 1 ? 'Vedlikehold' : n + ' ting vedlikeholdt' },
+    weight: { ic: 'scale', t: () => 'Vekta registrert' },
+    igang: { ic: 'clock', t: n => n === 1 ? 'Du kom i gang med noe' : 'Kom i gang ' + n + ' ganger' },
+  };
+  function soFar() {
+    const t = D.today();
+    const es = S().ledger.filter(e => e.d === t).sort((a, b) => a.ts - b.ts);
+    const groups = []; const by = {};
+    es.forEach(e => {
+      const k = e.k === 'habits' ? 'habit' : e.k; const key = k === 'workout' ? 'w:' + e.ref : k;
+      if (!by[key]) { by[key] = { k, es: [], n: 0, hm: 0 }; groups.push(by[key]); }
+      by[key].hm += e.hm; if (e.k !== 'habits') { by[key].n++; by[key].es.push(e); }
+    });
+    const total = es.reduce((a, e) => a + e.hm, 0);
+    const rows = groups.filter(g => g.n || g.hm).map(g => {
+      const K = KIND[g.k] || { ic: 'check' };
+      const w = g.k === 'workout' ? S().workouts.find(x => x.id === g.es[0].ref) : null;
+      const txt = g.k === 'workout' ? esc(g.es[0].label || 'Økt') + (w && w.dur ? ' · ' + w.dur + ' min' : '') : esc(K.t ? K.t(g.n, g.es) : g.k);
+      return `<div class="li slim">${ic(w && w.type === 'lop' ? 'run' : K.ic, 'lead-ic')}<span class="grow t">${txt}</span><span class="hm-tag num">+${g.hm}</span></div>`;
+    });
+    return `<section class="card card-tight so-far">
+        <div class="flex space" style="padding:2px 2px 4px"><span class="eyebrow">Så langt i dag</span>${total ? `<span class="hm-tag num">+${total} hm</span>` : ''}</div>
+        ${rows.length ? `<div class="list">${rows.slice(0, 5).join('')}</div>${rows.length > 5 ? `<p class="faint" style="font-size:.86rem;padding:4px 2px 0">og ${rows.length - 5} til</p>` : ''}`
+          : `<p class="faint" style="font-size:.92rem;padding:2px 2px 4px">Det du gjør i dag, samles her. Små ting teller også.</p>`}
+        <button class="btn soft block mt" data-a="quick">${ic('plus')} Logg noe</button>
+      </section>`;
   }
 
   Views.idag = () => {
@@ -172,10 +177,10 @@
       <div style="height:12px"></div>
       ${!Avatar.saved() && !S().avatarLater ? `<section class="card card-tight mb"><div class="av-invite"><button class="av-invite grow" data-a="avatar">${Avatar.portrait()}<span class="grow"><b>Lag avataren din</b><small>Den gjør øvelsene sammen med deg og går opp fjellet ditt.</small></span></button><button class="icon-btn" data-a="avLater" aria-label="Ikke nå">${ic('x')}</button></div></section>` : ''}
       ${sessionCard()}
-      ${quick()}
-      ${habits()}
-      ${home()}
-      ${Store.hmOn(t) ? `<p class="faint center mt2" style="font-size:.86rem">+${Store.hmOn(t)} høydemeter i dag</p>` : ''}`;
+      <div style="height:12px"></div>
+      ${smallThing()}
+      <div style="height:12px"></div>
+      ${soFar()}`;
   };
 
   // ---------- handlinger ----------

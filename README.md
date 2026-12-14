@@ -1,2 +1,63 @@
-# trening
-trening og vaner
+# Driv
+
+*Små steg som blir til driv.* Driv er en personlig app for trening, vaner og et ryddig hjem, samlet på ett sted. Den erstatter Egenform.
+
+Alt du gjør, gir **høydemeter**. Høydemeterne tar deg opp en rute med 19 norske topper, fra Reinebringen til Galdhøpiggen. På hver topp bygger du noe nytt i **fjellheimen** din: bål, telt, hytte, badstue og til slutt nordlys. Hver økt legger en stein i **ukevarden**, og hvert gode valg tenner en stjerne i **månedens stjernebilde**. Ingenting forfaller, og ingen dager telles imot deg.
+
+## Hva appen gjør
+
+| Del | Innhold |
+|---|---|
+| **I dag** | Fjellheimen, ukevarden, dagens øktforslag med begrunnelse, hurtiglogging, vaner og dagens husoppgaver. |
+| **Smart øktforslag** | Du velger kort eller lang økt, hjemme eller senter, og benk og manualer eller kroppsvekt. Appen ser på de to siste ukene, prioriterer muskelgruppene som trenger det mest og gir hviletid til dem som ble trent nylig. Den veksler mellom styrke og løping, og roterer Dag 1 og Dag 2 når du er på senteret. |
+| **Progresjon** | Neste mål for vekt og repetisjoner regnes ut fra forrige gang. Klarte du alt, går det et hakk opp: 2,5 kg på stang, manualsteget ditt på manualer, og én repetisjon på kroppsvekt. |
+| **Aktiv økt** | En animert figur viser hver øvelse. Du krysser av sett med ett trykk, og pausetiden starter av seg selv. Du kan bytte øvelse, og personlige rekorder oppdages automatisk. |
+| **Løping** | En intervallklokke med 4 × 4 som standard, nedtelling, lyd, vibrasjon og skjermlås. Farten øker med 0,2 km/t når du klarer alle dragene. Du får også rolig tur, tempokalkulator og en graf over fart. |
+| **Belønning** | Høydemeter, 19 topper og 19 ting å bygge, ukevarder, stjernebilder, 22 merker og feiringer når du når noe. |
+| **Gode valg** | Ett trykk når du dropper usunn snacks, unngår sen kveldsmat eller velger vann. Du kan legge til dine egne. |
+| **Husplanen** | Du oppgir rommene du har (12 romtyper). Appen lager en vaskeplan som fordeler jevnt utover uka, med valgfri fast dag per oppgave. Du får også én ekstraoppgave om dagen fra en rotasjon på åtte uker, daglige rutiner og vedlikehold hver måned og hvert kvartal. Planen forutsetter ingen vaskehjelp. |
+| **Vekt** | Registrering med to trykk, en graf med snitt for sju dager, valgfri målvekt og trend per uke. |
+| **Statistikk** | Økter per uke, muskelbalanse, rekorder og vaner. |
+
+Programmene dine ligger inne. **Dag 1** er markløft med skulderpress, benk, skråbenk, roing, pull-ups, knebøy, skråbenk med manualer, curl og dips. **Dag 2** er intervaller på mølla etterfulgt av markløft, skulderpress, pull-ups, russiske twists, lårcurl og tåhev.
+
+## Bruk
+
+Appen er statiske filer uten byggesteg og uten server. Alt lagres lokalt i nettleseren på enheten.
+
+```bash
+python3 dev/serve.py
+```
+
+Åpne deretter <http://localhost:5173>.
+
+For å bruke appen på mobilen legger du mappen på en statisk vert, for eksempel GitHub Pages. Åpne siden i Safari eller Chrome og velg «Legg til på Hjem-skjerm». Appen virker også uten nett.
+
+Under **Deg og appen** (avataren øverst på forsiden) finner du:
+- Sikkerhetskopi: last ned eller hent inn alle data som JSON.
+- Mål og intervallinnstillinger.
+- Egne vaner og gode valg.
+- Tema (lys, mørk eller auto) og rolig visning.
+
+## Struktur
+
+```
+index.html            skallet
+css/app.css           designsystem (papir, blekk, fjell, glo, mose; Fraunces og Instrument Sans)
+js/data-ovelser.js    øvelser med figurstillinger, Dag 1 og Dag 2
+js/data-hjem.js       romtyper, vaskeoppgaver, 56 ekstraoppgaver, rutiner, vedlikehold
+js/data-belonning.js  høydemeter, topper, fjellheimen, stjernebilder, merker
+js/figure.js          animerte øvelsesfigurer (skjelett med invers kinematikk)
+js/scene.js           fjellheimen som lagdelt SVG
+js/store.js           lagring og datoer
+js/engine.js          øktforslag, progresjon, husplan, statistikk, merker
+js/ui.js              ark, varsler, lyd, diagrammer
+js/app.js             navigasjon, belønninger, feiringer, felles ark
+js/view-*.js          fanene I dag, Trening, Hjem og Fremgang
+js/player.js          aktiv økt og intervallklokke
+js/onb.js             velkomst
+sw.js                 frakoblet bruk
+dev/figurer.html      viser alle øvelsesfigurene, til justering av stillinger
+```
+
+Appen heter Driv. Navnet står i `index.html`, `manifest.webmanifest` og i velkomstteksten i `js/onb.js`.

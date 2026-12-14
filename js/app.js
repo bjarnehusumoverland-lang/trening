@@ -35,6 +35,7 @@
     const main = $('#view'); const y = window.scrollY;
     main.innerHTML = `<div class="view${o.anim ? ' anim' : ''}">${v()}</div>`;
     mountFigs(main);
+    (App.afterRender || []).forEach(f => { try { f(); } catch (e) { console.warn(e); } });
     $$('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === App.tab));
     if (o.top) window.scrollTo(0, 0); else window.scrollTo(0, y);
   }
@@ -147,7 +148,7 @@
     let weekFull = false;
     if (before < E.goal() && before + 1 >= E.goal()) { Store.award('week', DATA.HM.weekVarde, 'week:' + ws, 'Full ukevarde'); weekFull = true; hm += DATA.HM.weekVarde; }
     Store.save(true);
-    App.sug = null;
+    App.sug = null; App.runPickSid = null;
     render();
     enqueue(close => Cel.workout(w, { hm, prs, weekFull, stones: before + 1, thisWeek: ws === D.weekStart(D.today()) }, close));
     Reward.after(lvBefore);
@@ -305,7 +306,7 @@
   // ---------- logg en økt i etterkant ----------
   function logSheet(kind) {
     let type = kind || 'styrke', dur = type === 'lop' ? 30 : 45, day = D.today(), km = 5, prog = 'fri';
-    const progs = DATA.PROGRAMS.concat(S().programs || []);
+    const progs = E.programs();
     const sh = UI.sheet({ title: 'Logg en økt', body: '' });
     const draw = () => {
       sh.set(`<p class="muted">For økter du har gjort uten å bruke appen. Steinen legges i varden like fullt.</p>
@@ -343,7 +344,7 @@
         <div class="quick mt">
           <button class="qbtn" data-a="startToday"><span class="qi glo">${ic('play')}</span><b>Start dagens økt</b><small>Med figurer og pausetid</small></button>
           <button class="qbtn" data-a="logWorkout"><span class="qi mose">${ic('stone')}</span><b>Logg gjort økt</b><small>Uten å gå gjennom den</small></button>
-          <button class="qbtn" data-a="startRun"><span class="qi fjord">${ic('timer')}</span><b>Intervallklokke</b><small>${s.run.reps} × ${s.run.work} min</small></button>
+          <button class="qbtn" data-a="startRun"><span class="qi fjord">${ic('timer')}</span><b>Intervallklokke</b><small>${(m => m ? E.sessionSummary(m) : 'Løpeprogrammet')(E.mainInterval())}</small></button>
           <button class="qbtn" data-a="houseExtra"><span class="qi mose">${ic('broom')}</span><b>Dagens husoppgave</b><small>+${DATA.HM.extra} hm</small></button>
         </div>
         <div class="eyebrow mt2">Vaner i dag</div>
@@ -368,15 +369,9 @@
           <div class="setting"><div><div class="t">Benken kan stilles på skrå</div><div class="s">Gir skråbenkpress i hjemmeøkter</div></div><button class="switch ${p.incline ? 'on' : ''}" data-sw="incline" aria-label="Skråbenk"></button></div>
           <div class="setting"><div><div class="t">Målvekt</div><div class="s">Valgfritt, vises som linje i grafen</div></div>${UI.stepper('tw', p.targetWeight, { step: 0.5, dec: 1, min: 30, max: 250, unit: 'kg', data: 'data-start="' + ((s.weights.slice().sort((a, b) => a.d < b.d ? -1 : 1).pop() || {}).kg || 80) + '"' })}</div>
         </div>
-        <div class="eyebrow mt2">Intervaller</div>
+        <div class="eyebrow mt2">Løping</div>
         <div class="card mt" style="box-shadow:none;background:var(--papir-2)">
-          <div class="setting"><div class="t">Løpefart</div>${UI.stepper('rs', s.run.speed, { step: 0.1, dec: 1, min: 4, max: 25, unit: 'km/t' })}</div>
-          <div class="setting"><div class="t">Gangfart</div>${UI.stepper('rw', s.run.walk, { step: 0.1, dec: 1, min: 2, max: 10, unit: 'km/t' })}</div>
-          <div class="setting"><div class="t">Antall drag</div>${UI.stepper('rr', s.run.reps, { min: 1, max: 10 })}</div>
-          <div class="setting"><div class="t">Drag</div>${UI.stepper('rk', s.run.work, { step: 0.5, dec: 1, min: 0.5, max: 10, unit: 'min' })}</div>
-          <div class="setting"><div class="t">Pause (gange)</div>${UI.stepper('rp', s.run.rest, { step: 0.5, dec: 1, min: 0.5, max: 10, unit: 'min' })}</div>
-          <div class="setting"><div class="t">Oppvarming</div>${UI.stepper('ro', s.run.warm, { min: 0, max: 20, unit: 'min' })}</div>
-          <div class="setting"><div class="t">Nedjogg</div>${UI.stepper('rn', s.run.cool, { min: 0, max: 20, unit: 'min' })}</div>
+          <div class="setting"><div><div class="t">${esc(E.runProg().name)}</div><div class="s">${E.runProg().sessions.length} økter · fart, drag og pauser stilles per økt</div></div><button class="btn soft small" data-x="runprog">Åpne</button></div>
         </div>
         <div class="eyebrow mt2">Visning</div>
         <div class="card mt" style="box-shadow:none;background:var(--papir-2)">
@@ -408,6 +403,7 @@
       $$('[data-habit-del]', sh.el).forEach(b => b.onclick = () => { s.habits = s.habits.filter(x => x.id !== b.dataset.habitDel); Store.save(); draw(); render(); });
       $$('[data-choice-name]', sh.el).forEach(i => i.addEventListener('change', () => { const c = s.choices.find(x => x.id === i.dataset.choiceName); c.n = i.value.trim() || c.n; Store.save(); render(); }));
       $$('[data-choice-del]', sh.el).forEach(b => b.onclick = () => { s.choices = s.choices.filter(x => x.id !== b.dataset.choiceDel); Store.save(); draw(); render(); });
+      sh.el.querySelector('[data-x=runprog]').onclick = () => { sh.close(); go('trening', 'lop'); };
       sh.el.querySelector('[data-x=addhabit]').onclick = () => { s.habits.push({ id: uid(), n: 'Ny vane', on: true }); Store.save(); draw(); render(); };
       sh.el.querySelector('[data-x=addchoice]').onclick = () => { s.choices.push({ id: uid(), n: 'Nytt godt valg', max: 2 }); Store.save(); draw(); render(); };
       sh.el.querySelector('[data-x=export]').onclick = () => { UI.download('driv-' + D.today() + '.json', Store.exportJson()); UI.toast('Sikkerhetskopien er lastet ned.', { icon: 'download' }); };
@@ -424,13 +420,6 @@
     onStep.rungoal = v => { p.runGoal = v; App.sug = null; Store.save(); render(); };
     onStep.dbstep = v => { p.dbStep = v; Store.save(); };
     onStep.tw = v => { p.targetWeight = v; Store.save(); render(); };
-    onStep.rs = v => { s.run.speed = v; s.run.startSpeed = s.run.startSpeed || v; App.sug = null; Store.save(); render(); };
-    onStep.rw = v => { s.run.walk = v; Store.save(); };
-    onStep.rr = v => { s.run.reps = v; App.sug = null; Store.save(); };
-    onStep.rk = v => { s.run.work = v; App.sug = null; Store.save(); };
-    onStep.rp = v => { s.run.rest = v; App.sug = null; Store.save(); };
-    onStep.ro = v => { s.run.warm = v; Store.save(); };
-    onStep.rn = v => { s.run.cool = v; Store.save(); };
     draw();
   };
 

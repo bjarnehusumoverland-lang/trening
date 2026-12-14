@@ -473,12 +473,223 @@
   };
   const RUN = { dur: 700, loop: true, poses: EX.intervals.fig.poses };
 
+
+  // ---------------- Utvidet bibliotek ----------------
+  // fig: 'annenId' gjenbruker figuren til en annen øvelse (props kan byttes ut).
+  const MORE = {
+    // Senter
+    front_squat: {
+      n: 'Frontknebøy', g: ['bein'], g2: ['kjerne'], req: 'gym', load: 'bb', kind: 'reps', reps: [6, 10], sets: 3, step: 2.5, rest: 120, start: 30,
+      cues: ['Stanga hviler foran på skuldrene, albuene høyt', 'Sitt rett ned med oppreist overkropp', 'Press opp gjennom hele foten'],
+      fig: { props: [{ k: 'bar', r: 7.5 }], poses: [
+        { h: [58, 49.5], t: 180, a1: { p: [63, 22], b: -1 }, l1: { p: [60, G] } },
+        { h: [47, 66], t: 150, a1: { p: [66, 41], b: -1 }, l1: { p: [60, G] } }] },
+    },
+    leg_press: {
+      n: 'Beinpress', g: ['bein'], g2: ['bakside'], req: 'gym', load: 'machine', kind: 'reps', reps: [8, 12], sets: 3, step: 5, rest: 90, start: 60,
+      cues: ['Hele ryggen mot ryggstøtten', 'Senk platen til knærne er omtrent i 90 grader', 'Press opp uten å låse knærne helt'],
+      fig: { shadowX: 52, props: [{ k: 'incline', pts: [[52, 77], [28, 44], [24, 47], [48, 80]], legs: 'M44 80 L44 92 M30 60 L26 92' }, { k: 'machine', d: 'M66 64 L98 30 M72 70 L104 36' }, { k: 'sled' }],
+        poses: [
+          { h: [50, 73], t: 215, a1: { u: 25, l: 70 }, l1: { p: [72, 55], b: 1 } },
+          { h: [50, 73], t: 215, a1: { u: 25, l: 70 }, l1: { p: [80, 47], b: 1 } }] },
+    },
+    leg_ext: {
+      minor: true, n: 'Kneekstensjon i maskin', g: ['bein'], req: 'gym', load: 'machine', kind: 'reps', reps: [10, 15], sets: 3, step: 2.5, rest: 60, start: 20,
+      cues: ['Sitt godt bak i setet', 'Strekk beina til de er nesten rette', 'Senk sakte tilbake'],
+      fig: { shadowX: 56, props: [{ k: 'seat', x: 36, y: 64.5, w: 34, h: 5 }, { k: 'incline', pts: [[36, 64], [34, 30], [39, 30], [41, 64]] }, { k: 'machine', d: 'M50 70 L50 92' }, { k: 'roller', dx: 2, dy: -3 }],
+        poses: [
+          { h: [50, 62], t: 178, a1: { u: 12, l: 40 }, l1: { u: 90, l: 4 } },
+          { h: [50, 62], t: 178, a1: { u: 12, l: 40 }, l1: { u: 90, l: 82 } }] },
+    },
+    rdl_bb: { n: 'Rumensk markløft med stang', g: ['bakside'], g2: ['rygg'], req: 'gym', load: 'bb', kind: 'reps', reps: [6, 10], sets: 3, step: 2.5, rest: 120, start: 40,
+      cues: ['Myke knær, skyv hoftene bakover', 'Stanga glir tett langs lårene', 'Reis deg ved å skyve hoftene fram'], fig: 'db_rdl', props: [{ k: 'bar', r: 8 }] },
+    ohp_bb: { n: 'Stående skulderpress med stang', g: ['skuldre'], g2: ['armer', 'kjerne'], req: 'gym', load: 'bb', kind: 'reps', reps: [5, 8], sets: 3, step: 2.5, rest: 120, start: 25,
+      cues: ['Stram mage og sete', 'Press stanga rett opp forbi ansiktet', 'Lås armene over hodet'], fig: 'db_ohp', props: [{ k: 'bar', r: 7 }] },
+    bb_row: {
+      n: 'Stangroing', g: ['rygg'], g2: ['armer', 'bakside'], req: 'gym', load: 'bb', kind: 'reps', reps: [6, 10], sets: 3, step: 2.5, rest: 90, start: 30,
+      cues: ['Len deg fram med rett rygg', 'Trekk stanga mot navlen', 'Senk kontrollert'],
+      fig: { props: [{ k: 'bar', r: 7.5 }], poses: [
+        { h: [47, 53], t: 112, a1: { p: [72, 70], b: -1 }, l1: { p: [60, G] } },
+        { h: [47, 53], t: 112, a1: { p: [60, 56], b: -1 }, l1: { p: [60, G] } }] },
+    },
+    cable_row: { n: 'Sittende kabelroing', g: ['rygg'], g2: ['armer'], req: 'gym', load: 'machine', kind: 'reps', reps: [8, 12], sets: 3, step: 2.5, rest: 75, start: 30,
+      cues: ['Sitt høyt med rett rygg', 'Trekk håndtaket inn mot magen', 'Slipp sakte fram uten å runde ryggen'], fig: 'row_machine' },
+    face_pull: {
+      minor: true, n: 'Face pull', g: ['skuldre'], g2: ['rygg'], req: 'gym', load: 'machine', kind: 'reps', reps: [12, 15], sets: 3, step: 2.5, rest: 60, start: 15,
+      cues: ['Tauet i øyehøyde', 'Trekk mot ansiktet med albuene høyt', 'Klem skulderbladene sammen'],
+      fig: { props: [{ k: 'machine', d: 'M104 -6 L104 92 M98 92 L110 92' }, { k: 'cable', to: [104, 20] }, { k: 'handle' }],
+        poses: [
+          { h: [57, 49.5], t: 183, a1: { p: [86, 21], b: 1 }, l1: { p: [60, G] } },
+          { h: [56, 49.5], t: 186, a1: { p: [66, 13], b: 1 }, l1: { p: [60, G] } }] },
+    },
+    tri_pushdown: {
+      minor: true, n: 'Triceps i kabel', g: ['armer'], req: 'gym', load: 'machine', kind: 'reps', reps: [10, 15], sets: 3, step: 2.5, rest: 60, start: 15,
+      cues: ['Albuene inntil kroppen', 'Press håndtaket ned til armene er strake', 'La det gå sakte opp'],
+      fig: { props: [{ k: 'machine', d: 'M78 -26 L78 92 M72 92 L84 92' }, { k: 'cable', to: [77, -22] }, { k: 'handle' }],
+        poses: [
+          { h: [56, 49.5], t: 176, a1: { u: 8, l: 160 }, l1: { p: [58, G] } },
+          { h: [56, 49.5], t: 176, a1: { u: 8, l: 10 }, l1: { p: [58, G] } }] },
+    },
+    fly_machine: {
+      minor: true, n: 'Brystflyes i maskin', g: ['bryst'], req: 'gym', load: 'machine', kind: 'reps', reps: [10, 15], sets: 3, step: 2.5, rest: 60, start: 20,
+      cues: ['Rett rygg mot ryggstøtten', 'Før armene sammen foran brystet', 'Kjenn strekk i brystet på vei tilbake'],
+      fig: { props: [{ k: 'seat', x: 49, y: 22, w: 22, h: 36 }, { k: 'seat', x: 44, y: 56, w: 32, h: 5 }],
+        poses: [
+          { front: true, h: [60, 58], a1: { u: 94, l: 176 }, l1: { u: 14, l: -6 } },
+          { front: true, h: [60, 58], a1: { u: 40, l: 172 }, l1: { u: 14, l: -6 } }] },
+    },
+    chin_up: { n: 'Chin-ups (underhåndsgrep)', g: ['rygg'], g2: ['armer'], req: 'gym', load: 'bw', kind: 'reps', reps: [3, 8], sets: 3, rest: 120,
+      cues: ['Grip stanga med håndflatene mot deg', 'Trekk brystet opp mot stanga', 'Senk deg helt ned med kontroll'], fig: 'pullup' },
+    assisted_pullup: { n: 'Assistert pull-up', g: ['rygg'], g2: ['armer'], req: 'gym', load: 'machine', kind: 'reps', reps: [6, 10], sets: 3, step: 5, rest: 90, start: 30,
+      cues: ['Mer motvekt gir mer hjelp', 'Trekk brystet mot stanga', 'Trapp ned hjelpen etter hvert'], fig: 'pullup' },
+    knee_raise: {
+      n: 'Kneløft i stang', g: ['kjerne'], req: 'gym', load: 'bw', kind: 'reps', reps: [8, 15], sets: 3, rest: 60,
+      cues: ['Heng med aktive skuldre', 'Løft knærne mot brystet', 'Senk rolig uten å svinge'],
+      fig: { props: [{ k: 'pullbar', x1: 42, x2: 84, y: 5 }], poses: [
+        { h: [60, 58], t: 180, a1: { p: [62, 5.5], b: -1 }, l1: { u: 2, l: 2 } },
+        { h: [60, 57], t: 186, a1: { p: [62, 5.5], b: -1 }, l1: { u: 96, l: 8 } }] },
+    },
+    back_ext: {
+      n: 'Rygghev i benk', g: ['rygg'], g2: ['bakside'], req: 'gym', load: 'bw', kind: 'reps', reps: [10, 15], sets: 3, rest: 60,
+      cues: ['Hoftene mot puten', 'Senk overkroppen med rett rygg', 'Løft til kroppen er rett, ikke lenger'],
+      fig: { shadowX: 50, props: [{ k: 'incline', pts: [[47, 66], [58, 54], [62, 58], [51, 70]], legs: 'M55 64 L46 92 M22 90 L34 80' }],
+        poses: [
+          { h: [52, 60], t: 42, nk: -10, a1: { u: 30, l: 60 }, l1: { p: [30, 84], b: 1 } },
+          { h: [52, 60], t: 140, a1: { u: 115, l: 70 }, l1: { p: [30, 84], b: 1 } }] },
+    },
+    close_grip_bench: { n: 'Smal benkpress', g: ['armer'], g2: ['bryst', 'skuldre'], req: 'gym', load: 'bb', kind: 'reps', reps: [6, 10], sets: 3, step: 2.5, rest: 90, start: 35,
+      cues: ['Grep litt smalere enn skulderbredde', 'Albuene inntil kroppen', 'Press opp med triceps'], fig: 'bench' },
+    sumo_deadlift: { n: 'Sumo markløft', g: ['bakside'], g2: ['bein', 'rygg'], req: 'gym', load: 'bb', kind: 'reps', reps: [5, 8], sets: 3, step: 5, rest: 150, start: 50,
+      cues: ['Bred fotstilling, tærne litt ut', 'Grip innenfor knærne', 'Skyv knærne ut og reis deg'], fig: 'deadlift' },
+    // Manualer og benk
+    db_bent_row: { n: 'Foroverbøyd roing med manualer', g: ['rygg'], g2: ['armer'], req: 'db', load: 'db', kind: 'reps', reps: [8, 12], sets: 3, step: 2, rest: 75, start: 12,
+      cues: ['Len deg fram med rett rygg', 'Trekk begge manualene mot hoftene', 'Senk kontrollert'], fig: 'bb_row', props: [{ k: 'db' }] },
+    db_pullover: {
+      n: 'Pullover', g: ['rygg'], g2: ['bryst'], req: 'bench', load: 'db', kind: 'reps', reps: [10, 12], sets: 3, step: 2, rest: 60, start: 12,
+      cues: ['Hold én manual med begge hender over brystet', 'Senk den bak hodet med lett bøy i armene', 'Før den tilbake over brystet'],
+      fig: { shadowX: 50, props: [{ k: 'bench', x1: 14, x2: 76, y: 66 }, { k: 'db1' }], poses: [
+        { h: [60, 62.5], t: -90, a1: { u: 178, l: 176 }, l1: { p: [84, G] } },
+        { h: [60, 62.5], t: -90, a1: { u: -84, l: -80 }, l1: { p: [84, G] } }] },
+    },
+    hammer_curl: { minor: true, n: 'Hammercurl', g: ['armer'], req: 'db', load: 'db', kind: 'reps', reps: [8, 12], sets: 3, step: 1, rest: 60, start: 8,
+      cues: ['Tommelen peker opp hele veien', 'Albuene inntil kroppen', 'Senk sakte'], fig: 'db_curl' },
+    kickback: {
+      minor: true, n: 'Triceps kickback', g: ['armer'], req: 'db', load: 'db', kind: 'reps', reps: [10, 15], sets: 3, step: 1, rest: 60, start: 5,
+      cues: ['Len deg fram med rett rygg', 'Overarmen langs kroppen', 'Strekk armen bakover og klem'],
+      fig: { props: [{ k: 'db1' }], poses: [
+        { h: [47, 53], t: 112, a1: { u: -70, l: 2 }, a2: { u: 12, l: 20 }, l1: { p: [60, G] } },
+        { h: [47, 53], t: 112, a1: { u: -70, l: -72 }, a2: { u: 12, l: 20 }, l1: { p: [60, G] } }] },
+    },
+    front_raise: {
+      minor: true, n: 'Fremhev', g: ['skuldre'], req: 'db', load: 'db', kind: 'reps', reps: [10, 15], sets: 3, step: 1, rest: 60, start: 5,
+      cues: ['Lett vekt, stram mage', 'Løft armene rett fram til skulderhøyde', 'Senk sakte'],
+      fig: { props: [{ k: 'db' }], poses: [
+        { h: [58, 49.5], t: 180, a1: { u: 4, l: 4 }, l1: { p: [60, G] } },
+        { h: [58, 49.5], t: 181, a1: { u: 92, l: 92 }, l1: { p: [60, G] } }] },
+    },
+    arnold_press: { n: 'Arnoldpress', g: ['skuldre'], g2: ['armer'], req: 'db', load: 'db', kind: 'reps', reps: [8, 12], sets: 3, step: 2, rest: 75, start: 8,
+      cues: ['Start med håndflatene mot deg foran ansiktet', 'Vri hendene utover mens du presser opp', 'Vri tilbake på vei ned'], fig: 'db_ohp' },
+    db_squat: {
+      n: 'Knebøy med manualer', g: ['bein'], g2: ['bakside'], req: 'db', load: 'db', kind: 'reps', reps: [8, 12], sets: 3, step: 2, rest: 90, start: 12,
+      cues: ['Manualene henger ved siden av kroppen', 'Sett deg ned og bak', 'Brystet opp, press opp gjennom hælene'],
+      fig: { props: [{ k: 'db' }], poses: [
+        { h: [58, 49.5], t: 180, a1: { u: 3, l: 3 }, l1: { p: [60, G] } },
+        { h: [46, 66], t: 145, a1: { u: 6, l: 6 }, l1: { p: [60, G] } }] },
+    },
+    single_leg_rdl: {
+      n: 'Ettbeins markløft', g: ['bakside'], g2: ['kjerne'], req: 'db', load: 'db', kind: 'side', reps: [8, 12], sets: 3, step: 2, rest: 60, start: 8,
+      cues: ['Stå på ett bein med mykt kne', 'Len deg fram mens bakre bein går opp', 'Hold hoftene rett mot gulvet'],
+      fig: { props: [{ k: 'db1' }], poses: [
+        { h: [58, 49.5], t: 180, a1: { u: 3, l: 3 }, l1: { p: [60, G] }, l2: { u: -4, l: -6 } },
+        { h: [54, 50], t: 100, a1: { u: 4, l: 4 }, l1: { p: [60, G] }, l2: { u: -80, l: -82 } }] },
+    },
+    incline_pushup: {
+      n: 'Armhevinger med hendene på benk', g: ['bryst'], g2: ['armer', 'kjerne'], req: 'bench', load: 'bw', kind: 'reps', reps: [8, 15], sets: 3, rest: 60,
+      cues: ['Hendene på kanten av benken', 'Kroppen rett fra hode til hæl', 'Senk brystet mot benken'],
+      fig: { shadowX: 56, props: [{ k: 'bench', x1: 70, x2: 100, y: 66 }], poses: [
+        { h: [55.8, 57.4], t: 137, a1: { p: [79, 65], b: -1 }, l1: { p: [28.4, 86.5] } },
+        { h: [62.9, 66.2], t: 120.5, a1: { p: [79, 65], b: -1 }, l1: { p: [28.4, 86.5] } }] },
+    },
+    farmer_walk: { n: 'Bondegang', g: ['kjerne'], g2: ['armer'], req: 'db', load: 'db', kind: 'time', reps: [30, 60], sets: 3, step: 2, rest: 60, start: 16,
+      cues: ['Tunge manualer i hver hånd', 'Gå med rak rygg og rolige skritt', 'Hold skuldrene nede og stram magen'], fig: 'WALK', props: [{ k: 'db' }] },
+    // Kroppsvekt
+    crunch: {
+      n: 'Situps', g: ['kjerne'], req: 'bw', load: 'bw', kind: 'reps', reps: [12, 20], sets: 3, rest: 45,
+      cues: ['Ligg med bøyde knær', 'Rull overkroppen opp mot knærne', 'Senk rolig ned'],
+      fig: { shadowX: 46, props: [{ k: 'mat', x1: 4, x2: 92 }], poses: [
+        { h: [52, 85.5], t: -90, a1: { u: -150, l: -30 }, l1: { p: [72, G] } },
+        { h: [52, 85.5], t: -128, a1: { u: 176, l: 30 }, l1: { p: [72, G] } }] },
+    },
+    leg_raise: {
+      n: 'Beinhev', g: ['kjerne'], req: 'bw', load: 'bw', kind: 'reps', reps: [8, 15], sets: 3, rest: 45,
+      cues: ['Ligg på ryggen med armene langs kroppen', 'Løft strake bein opp mot taket', 'Senk sakte uten å svaie i korsryggen'],
+      fig: { shadowX: 46, props: [{ k: 'mat', x1: 0, x2: 100 }], poses: [
+        { h: [52, 85.5], t: -90, a1: { u: 92, l: 90 }, l1: { u: 95, l: 95 }, l2: { u: 95, l: 95 } },
+        { h: [52, 85.5], t: -90, a1: { u: 92, l: 90 }, l1: { u: 172, l: 172 }, l2: { u: 172, l: 172 } }] },
+    },
+    bird_dog: {
+      n: 'Fuglehund', g: ['kjerne'], g2: ['rygg'], req: 'bw', load: 'bw', kind: 'side', reps: [8, 12], sets: 3, rest: 45,
+      cues: ['Stå på alle fire', 'Strekk motsatt arm og bein rett ut', 'Hold et øyeblikk, uten å vri hoftene'],
+      fig: { shadowX: 50, props: [{ k: 'mat', x1: 6, x2: 100 }], poses: [
+        { h: [40, 68], t: 105, a1: { u: 0, l: 0 }, a2: { u: 0, l: 0 }, l1: { u: 0, l: -90 }, l2: { u: 2, l: -88 } },
+        { h: [40, 68], t: 102, a1: { u: 96, l: 96 }, a2: { u: 0, l: 0 }, l1: { u: 0, l: -90 }, l2: { u: -94, l: -94 } }] },
+    },
+    burpee: {
+      n: 'Burpees', g: ['kjerne'], g2: ['bein', 'bryst'], req: 'bw', load: 'bw', kind: 'reps', reps: [6, 12], sets: 3, rest: 60,
+      cues: ['Sett deg ned og plant hendene', 'Hopp bakover til planke', 'Hopp inn igjen og hopp opp med armene over hodet'],
+      fig: { dur: 3400, loop: true, shadowX: 50, poses: [
+        { h: [58, 49.5], t: 180, a1: { p: [59.5, 50], b: -1 }, l1: { p: [60, G] } },
+        { h: [50, 74], t: 120, a1: { p: [74, 89.5], b: -1 }, l1: { p: [60, G] } },
+        { h: [50, 74], t: 114, a1: { p: [76, 89.5], b: -1 }, l1: { p: [12, 86.5] } },
+        { h: [50, 74], t: 120, a1: { p: [74, 89.5], b: -1 }, l1: { p: [60, G] } },
+        { h: [58, 44], t: 180, a1: { p: [60, -12], b: -1 }, l1: { p: [60, 84] } }] },
+    },
+    jumping_jack: {
+      n: 'Sprellemann', g: ['kjerne'], g2: ['bein'], req: 'bw', load: 'bw', kind: 'time', reps: [30, 45], sets: 3, rest: 30,
+      cues: ['Hopp ut med beina og før armene over hodet', 'Hopp sammen igjen', 'Hold et jevnt, raskt tempo'],
+      fig: { dur: 1100, poses: [
+        { front: true, h: [60, 49.5], a1: { u: 8, l: 6 }, l1: { u: 3, l: 2 } },
+        { front: true, h: [60, 47], a1: { u: 158, l: 170 }, l1: { u: 17, l: 14 } }] },
+    },
+    wall_sit: {
+      n: 'Veggsitting', g: ['bein'], req: 'bw', load: 'bw', kind: 'time', reps: [30, 60], sets: 3, rest: 45,
+      cues: ['Ryggen mot veggen', 'Lårene vannrett, knærne over anklene', 'Pust rolig og hold'],
+      fig: { dur: 3600, props: [{ k: 'machine', d: 'M40 2 L40 92' }], poses: [
+        { h: [46, 66], t: 180, a1: { u: 60, l: 88 }, l1: { p: [66, G] } },
+        { h: [46, 65.4], t: 180, a1: { u: 60, l: 88 }, l1: { p: [66, G] } }] },
+    },
+    jump_squat: {
+      n: 'Hoppknebøy', g: ['bein'], g2: ['bakside'], req: 'bw', load: 'bw', kind: 'reps', reps: [8, 12], sets: 3, rest: 60,
+      cues: ['Sett deg ned i knebøy', 'Eksploder opp og hopp', 'Land mykt og gå rett ned i neste'],
+      fig: { dur: 1500, poses: [
+        { h: [46, 66], t: 145, a1: { u: -30, l: -20 }, l1: { p: [60, G] } },
+        { h: [58, 41], t: 180, a1: { u: 160, l: 168 }, l1: { p: [60, 82] } }] },
+    },
+    diamond_pushup: { n: 'Diamantarmhevinger', g: ['armer'], g2: ['bryst'], req: 'bw', load: 'bw', kind: 'reps', reps: [6, 12], sets: 3, rest: 60,
+      cues: ['Hendene tett sammen under brystet', 'Albuene inntil kroppen', 'Senk brystet mot hendene'], fig: 'pushup' },
+    reverse_lunge: { n: 'Utfall bakover', g: ['bein'], g2: ['bakside'], req: 'bw', load: 'db', kind: 'side', reps: [8, 12], sets: 3, step: 2, rest: 60,
+      cues: ['Ta et langt steg bakover', 'Senk bakre kne mot gulvet', 'Press tilbake med fremre bein'], fig: 'lunge' },
+    sl_glute_bridge: { n: 'Ettbeins seteløft', g: ['bakside'], req: 'bw', load: 'bw', kind: 'side', reps: [8, 12], sets: 3, rest: 45,
+      cues: ['Ett bein i gulvet, det andre strakt', 'Løft hoftene og klem setet', 'Hold hoftene rette'], fig: 'glute_bridge' },
+  };
+  Object.keys(MORE).forEach(k => {
+    const ex = MORE[k];
+    if (typeof ex.fig === 'string') {
+      const src = ex.fig === 'WALK' ? WALK : EX[ex.fig].fig;
+      ex.fig = Object.assign({}, src, { props: ex.props || src.props || [] }); delete ex.props; delete ex._vb;
+    }
+    EX[k] = ex;
+  });
+
+  const EQUIP = { bw: 'Kroppsvekt', db: 'Manualer og benk', bench: 'Manualer og benk', gym: 'Senter' };
+  const equipOf = ex => ex.req === 'bench' ? 'db' : ex.req;
+
   Object.keys(EX).forEach(k => { EX[k].id = k; });
 
   // Brukerens egne programmer (fra chatten)
   const PROGRAMS = [
     {
-      id: 'dag1', name: 'Dag 1', place: 'gym', tag: 'Helkropp · tung', builtin: true,
+      id: 'dag1', name: 'Dag 1', place: 'gym', tag: 'Helkropp · tung', builtin: true, rotate: true,
       items: [
         { ex: 'dl_press', reps: [7, 5, 5], w: 32.5 },
         { ex: 'bench', reps: [5, 5, 5], w: 60 },
@@ -492,7 +703,7 @@
       ],
     },
     {
-      id: 'dag2', name: 'Dag 2', place: 'gym', tag: 'Intervaller + styrke', builtin: true,
+      id: 'dag2', name: 'Dag 2', place: 'gym', tag: 'Intervaller + styrke', builtin: true, rotate: true,
       items: [
         { ex: 'intervals', cardio: { reps: 4, work: 4, rest: 3 } },
         { ex: 'deadlift', reps: [10, 10, 10], range: [8, 10] },
@@ -505,5 +716,5 @@
     },
   ];
 
-  window.DATA = Object.assign(window.DATA || {}, { EX, GROUPS, PROGRAMS, WALK, RUN });
+  window.DATA = Object.assign(window.DATA || {}, { EX, GROUPS, PROGRAMS, WALK, RUN, EQUIP, equipOf });
 })();

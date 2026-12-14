@@ -616,3 +616,47 @@ p { margin: 0; }
 :root[data-theme="dark"] .tab.on { background: var(--papir-2); color: var(--blekk); }
 .tm-fig > .fig { width: 100%; height: 100%; }
 .setting .stepper, .room-card .stepper { background: var(--kort); }
+.fig-sled { stroke: var(--glo); stroke-width: 4.5; stroke-linecap: round; }
+
+/* ---------- bibliotek, programbygger og løpeprogram ---------- */
+.search { display: flex; align-items: center; gap: 8px; background: var(--kort); border: 1.5px solid var(--line-2); border-radius: 14px; padding: 0 12px; min-height: 48px; }
+.search .ic { width: 18px; height: 18px; color: var(--blekk-3); }
+.search input { flex: 1; border: 0; background: transparent; font-size: 1rem; min-height: 46px; outline: none; }
+.search:focus-within { border-color: var(--glo); }
+.lib-card { position: relative; border: 2px solid transparent; transition: border-color .15s, transform .15s; }
+.lib-card:active { transform: scale(.98); }
+.lib-card.sel { border-color: var(--glo); background: var(--glo-lys); }
+.lib-card.had { opacity: .6; }
+.lib-check { position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--line-2); display: grid; place-items: center; color: transparent; background: var(--kort); z-index: 1; }
+.lib-check .ic { width: 15px; height: 15px; stroke-width: 2.8; }
+.lib-card.sel .lib-check { background: var(--glo); border-color: var(--glo); color: #fff; }
+.pk-foot { position: sticky; bottom: calc(-24px - var(--safe-b)); margin: 16px -20px calc(-24px - var(--safe-b)); padding: 12px 20px calc(16px + var(--safe-b)); background: linear-gradient(180deg, transparent, var(--kort) 30%); z-index: 3; }
+.btn:disabled { opacity: .45; pointer-events: none; }
+.pill.half { background: var(--glo-lys); color: var(--glo-dyp); opacity: .55; }
+.pe-list { display: grid; gap: 8px; margin-top: 10px; }
+.pe-row { display: flex; align-items: center; gap: 6px; background: var(--papir-2); border-radius: 16px; padding: 6px; }
+.pe-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; text-align: left; }
+.pe-main .fig-box { width: 64px; height: 50px; flex: none; background: var(--kort); border-radius: 11px; }
+.pe-main .grow { display: block; min-width: 0; }
+.pe-main .t { display: block; font-weight: 600; line-height: 1.25; }
+.pe-main .s { display: block; font-size: .82rem; color: var(--blekk-2); }
+.pe-mv { display: flex; flex-direction: column; gap: 4px; }
+.pe-mv .icon-btn { width: 32px; height: 28px; border-radius: 9px; background: var(--kort); }
+.pe-mv .icon-btn .ic { width: 16px; height: 16px; transform: rotate(90deg); }
+.pe-edit { background: var(--papir-2); border-radius: 0 0 16px 16px; margin-top: -12px; padding: 10px 14px 12px; }
+.pe-edit .setting { padding: 8px 0; }
+.ses-row { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--line); padding: 8px 0; }
+.ses-row:first-child { border-top: 0; }
+.ses-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; text-align: left; }
+.ses-main .kind-badge { width: 42px; height: 42px; border-radius: 14px; }
+.ses-main .kind-badge .ic { width: 21px; height: 21px; }
+.ses-main .grow { display: block; min-width: 0; }
+.ses-main .t { display: block; font-weight: 600; }
+.ses-main .s { display: block; font-size: .82rem; color: var(--blekk-3); }
+.icon-btn.play { background: var(--glo-lys); color: var(--glo-dyp); }
+.icon-btn.play .ic { width: 18px; height: 18px; fill: currentColor; }
+.kind-badge.lop-hard { background: var(--glo-lys); color: var(--glo-dyp); }
+.card.tpl { width: 100%; text-align: left; border: 1.5px solid var(--line); box-shadow: none; }
+.card.tpl:active { transform: scale(.99); }
+.new-prog { border: 1.5px dashed var(--line-2); box-shadow: none; background: transparent; }
+.sheet.picker .lib, .sheet.progedit .lib { grid-template-columns: 1fr 1fr; }

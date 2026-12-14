@@ -10,6 +10,8 @@ Alt du gjør, gir **høydemeter**. Høydemeterne tar deg opp en rute med 19 nors
 |---|---|
 | **I dag** | Fjellheimen, ukevarden, dagens øktforslag med begrunnelse, hurtiglogging, vaner og dagens husoppgaver. |
 | **Smart øktforslag** | Du velger kort eller lang økt, hjemme eller senter, og benk og manualer eller kroppsvekt. Appen ser på de to siste ukene, prioriterer muskelgruppene som trenger det mest og gir hviletid til dem som ble trent nylig. Den veksler mellom styrke og løping, og roterer Dag 1 og Dag 2 når du er på senteret. |
+| **Egne programmer** | Du bygger egne styrkeprogrammer fra et bibliotek på 70 øvelser, med søk og filter på utstyr (kroppsvekt, manualer og benk, senter) og muskelgruppe. Du kan også la appen lage et balansert utkast. Programmene kan inngå i rotasjonen i dagens forslag. Dag 1 og Dag 2 kan endres, kopieres og tilbakestilles. |
+| **Løpeprogram** | Du velger et ferdig løpeprogram eller lager ditt eget med intervaller, terskel, rolig tur, langtur og gå/løp, på mølle eller ute. Appen foreslår neste økt i rotasjon, unngår to harde økter på rad og velger mølle eller ute etter hvor du er. Hver økttype øker på sin måte: fart, drag, lengde eller trinn. |
 | **Progresjon** | Neste mål for vekt og repetisjoner regnes ut fra forrige gang. Klarte du alt, går det et hakk opp: 2,5 kg på stang, manualsteget ditt på manualer, og én repetisjon på kroppsvekt. |
 | **Aktiv økt** | En animert figur viser hver øvelse. Du krysser av sett med ett trykk, og pausetiden starter av seg selv. Du kan bytte øvelse, og personlige rekorder oppdages automatisk. |
 | **Løping** | En intervallklokke med 4 × 4 som standard, nedtelling, lyd, vibrasjon og skjermlås. Farten øker med 0,2 km/t når du klarer alle dragene. Du får også rolig tur, tempokalkulator og en graf over fart. |
@@ -47,6 +49,7 @@ css/app.css           designsystem (papir, blekk, fjell, glo, mose; Fraunces og 
 js/data-ovelser.js    øvelser med figurstillinger, Dag 1 og Dag 2
 js/data-hjem.js       romtyper, vaskeoppgaver, 56 ekstraoppgaver, rutiner, vedlikehold
 js/data-belonning.js  høydemeter, topper, fjellheimen, stjernebilder, merker
+js/data-lop.js        løpetyper, trinnene i gå/løp og ferdige løpeprogrammer
 js/figure.js          animerte øvelsesfigurer (skjelett med invers kinematikk)
 js/scene.js           fjellheimen som lagdelt SVG
 js/store.js           lagring og datoer
@@ -54,6 +57,7 @@ js/engine.js          øktforslag, progresjon, husplan, statistikk, merker
 js/ui.js              ark, varsler, lyd, diagrammer
 js/app.js             navigasjon, belønninger, feiringer, felles ark
 js/view-*.js          fanene I dag, Trening, Hjem og Fremgang
+js/editors.js         øvelsesbibliotek, programbygger og løpeprogram
 js/player.js          aktiv økt og intervallklokke
 js/onb.js             velkomst
 sw.js                 frakoblet bruk

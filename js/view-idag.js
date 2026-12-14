@@ -51,7 +51,10 @@
     }
     const sug = suggestion(); const o = opts();
     const isRun = sug.kind === 'lop';
-    const preview = isRun ? `<div class="kv">${sug.mode === 'intervall' ? `<div><b>${sug.reps} × ${UI.nf(sug.work)} min</b><span>drag</span></div><div><b>${sug.outdoor ? 'Hardt' : UI.nf1(sug.speed)}</b><span>${sug.outdoor ? 'tempo' : 'km/t løp'}</span></div><div><b>${sug.outdoor ? 'Rolig' : UI.nf1(sug.walk)}</b><span>${sug.outdoor ? 'gange' : 'km/t gange'}</span></div>` : `<div><b>${sug.min} min</b><span>varighet</span></div><div><b>Rolig</b><span>tempo</span></div><div><b>Prat</b><span>skal gå fint</span></div>`}</div>`
+    const hardRun = isRun && (sug.mode === 'intervall' || sug.mode === 'terskel');
+    const preview = isRun ? `<div class="kv">${sug.mode === 'rolig' || sug.mode === 'langtur' ? `<div><b>${sug.min} min</b><span>varighet</span></div><div><b>${sug.outdoor || !sug.speed ? 'Rolig' : UI.nf1(sug.speed)}</b><span>${sug.outdoor || !sug.speed ? 'tempo' : 'km/t'}</span></div><div><b>Prat</b><span>skal gå fint</span></div>`
+        : sug.mode === 'gaalop' ? `<div><b>Trinn ${sug.stage + 1}</b><span>av ${DATA.STAGES.length}</span></div><div><b>${sug.reps} × ${UI.nf(sug.work)}</b><span>min løp</span></div><div><b>${sug.rest ? UI.nf(sug.rest) + ' min' : 'Ingen'}</b><span>gange mellom</span></div>`
+        : `<div><b>${sug.reps} × ${UI.nf(sug.work)} min</b><span>drag</span></div><div><b>${sug.outdoor ? (sug.mode === 'terskel' ? 'Terskel' : 'Hardt') : UI.nf1(sug.speed)}</b><span>${sug.outdoor ? 'tempo' : 'km/t'}</span></div><div><b>${sug.outdoor ? 'Rolig' : UI.nf1(sug.walk)}</b><span>${sug.outdoor ? 'pause' : 'km/t pause'}</span></div>`}</div>`
       : `<div class="ex-preview">${sug.items.map(it => {
         const ex = DATA.EX[it.ex]; const sub = ex.kind === 'cardio' ? (it.cardio.reps + ' × ' + it.cardio.work + ' min') : (it.reps.length + ' × ' + (it.max ? 'maks' : it.reps[0]) + (it.w ? ' · ' + UI.nf(it.w) + ' kg' : ''));
         return `<div class="exp"><div class="fig-box" data-fig="${it.ex}"></div><b>${esc(ex.n)}</b><small>${sub}${it.up ? ' <span style="color:var(--mose)">↑</span>' : ''}</small></div>`;
@@ -59,7 +62,7 @@
     const seg = (k, opts_) => `<div class="seg">${opts_.map(([v, n]) => `<button class="${o[k] === v ? 'on' : ''}" data-a="sugOpt" data-k="${k}" data-v="${v}">${n}</button>`).join('')}</div>`;
     return `<section class="card session">
       <div class="session-top"><div><div class="eyebrow">${App.showExtra ? 'En økt til' : 'Dagens forslag'}</div><h3>${esc(sug.title)}</h3><div class="sub">${esc(sug.sub)} · ca. ${sug.est} min</div></div>
-        <div class="kind-badge ${sug.kind}">${ic(isRun ? 'run' : 'dumbbell')}</div></div>
+        <div class="kind-badge ${isRun ? (hardRun ? 'lop-hard' : 'lop') : sug.kind}">${ic(isRun ? (DATA.RUN_TYPES[sug.mode] || DATA.RUN_TYPES.rolig).icon : 'dumbbell')}</div></div>
       <ul class="reasons">${sug.reasons.slice(0, 3).map(r => `<li>${esc(r)}</li>`).join('')}</ul>
       ${preview}
       <div class="tune">
@@ -68,7 +71,7 @@
         ${App.tuneOpen ? (o.place === 'home' ? seg('equip', [['db', 'Benk og manualer'], ['bw', 'Kroppsvekt']]) : '') + seg('kind', [['auto', 'La appen velge'], ['styrke', 'Styrke'], ['lop', 'Løping']]) : ''}
       </div>
       <div class="btn-row"><button class="btn glo" data-a="startSug">${ic('play')} Start økta</button><button class="icon-btn" style="width:52px;height:52px" data-a="shuffle" aria-label="Nytt forslag">${ic('shuffle')}</button></div>
-      <div class="flex mt space"><button class="link-btn" data-a="tuneMore">${App.tuneOpen ? 'Færre valg' : 'Utstyr og type'} ${ic(App.tuneOpen ? 'down' : 'chev')}</button>${sug.program && !isRun ? '<button class="link-btn" data-a="variation">Vis variasjon i stedet</button>' : ''}</div>
+      <div class="flex mt space"><button class="link-btn" data-a="tuneMore">${App.tuneOpen ? 'Færre valg' : 'Utstyr og type'} ${ic(App.tuneOpen ? 'down' : 'chev')}</button>${isRun ? (E.runProg().sessions.length > 1 ? '<button class="link-btn" data-a="pickRunToday">Annen løpeøkt</button>' : '') : `<button class="link-btn" data-a="pickProgToday">${sug.program ? 'Annet program' : 'Velg program'}</button>`}</div>
     </section>`;
   }
 
@@ -139,7 +142,23 @@
   A.variation = () => { const o = opts(); App.sug = E.suggest({ len: o.len, place: o.place, equip: 'full', kind: 'styrke', variation: true }); App.render(); };
   A.startSug = () => { const sug = suggestion(); if (sug.kind === 'lop') Timer.start(sug); else Player.start(sug); };
   A.startToday = A.startSug;
-  A.startRun = () => { const R = S().run; Timer.start({ kind: 'lop', mode: 'intervall', title: 'Intervaller ' + R.reps + ' × ' + R.work, reps: R.reps, work: R.work, rest: R.rest, warm: R.warm, cool: R.cool, speed: R.speed, walk: R.walk, outdoor: false, src: 'klokke' }); };
+  A.startRun = () => { const m = E.mainInterval(); if (m) Timer.start(E.runPlanFrom(m, 'lang', [])); else { const o = opts(); Timer.start(E.suggest({ len: o.len, place: o.place, equip: o.equip, kind: 'lop' })); } };
+  A.pickRunToday = () => {
+    const sh = UI.sheet({ title: 'Velg løpeøkt', body: `<p class="muted">Fra løpeprogrammet «${esc(E.runProg().name)}».</p><div class="list mt">${E.runProg().sessions.map(x => `<button class="li tap" data-sid="${x.id}" style="width:100%;text-align:left"><span class="kind-badge ${DATA.RUN_TYPES[x.type].hard ? 'lop-hard' : 'lop'}" style="width:42px;height:42px;border-radius:14px">${ic(DATA.RUN_TYPES[x.type].icon)}</span><span class="grow"><span class="t" style="display:block">${esc(x.name)}</span><span class="s">${esc(E.sessionSummary(x))}</span></span>${ic('chev')}</button>`).join('')}</div>` });
+    sh.el.querySelectorAll('[data-sid]').forEach(b => b.onclick = () => { const o = opts(); App.sug = E.suggest({ len: o.len, place: o.place, equip: o.equip, kind: 'lop', pickSid: b.dataset.sid }); sh.close(); App.render(); });
+  };
+  A.pickProgToday = () => {
+    const o = opts(); const progs = E.programs();
+    const sh = UI.sheet({ title: 'Velg program', body: `<div class="list">${progs.map(p => `<button class="li tap" data-pid="${p.id}" style="width:100%;text-align:left"><span class="kind-badge styrke" style="width:42px;height:42px;border-radius:14px">${ic(p.place === 'home' ? 'house' : 'gym')}</span><span class="grow"><span class="t" style="display:block">${esc(p.name)}</span><span class="s">${p.place === 'home' ? 'Hjemme' : 'Senter'} · ${p.items.length} øvelser · ca. ${E.programEst(p)} min</span></span>${ic('chev')}</button>`).join('')}
+      <button class="li tap" data-pid="" style="width:100%;text-align:left"><span class="kind-badge" style="width:42px;height:42px;border-radius:14px;background:var(--papir-2)">${ic('sparkle')}</span><span class="grow"><span class="t" style="display:block">La appen sette sammen</span><span class="s">Variert økt ut fra muskelgruppene som trenger det</span></span>${ic('chev')}</button></div>
+      <button class="btn soft block mt" data-x="new">${ic('plus')} Lag et nytt program</button>` });
+    sh.el.querySelectorAll('[data-pid]').forEach(b => b.onclick = () => {
+      const id = b.dataset.pid;
+      App.sug = id ? E.suggest({ len: o.len, place: o.place, equip: o.place === 'gym' ? 'full' : o.equip, kind: 'styrke', pickProgram: id }) : E.suggest({ len: o.len, place: o.place, equip: o.place === 'gym' ? 'full' : o.equip, kind: 'styrke', variation: true });
+      sh.close(); App.render();
+    });
+    sh.el.querySelector('[data-x=new]').onclick = () => { sh.close(); Edit.editProgram(null); };
+  };
 
   A.houseExtra = el => {
     const t = D.today(); const H = S().house; const i = E.extraIndex(t);

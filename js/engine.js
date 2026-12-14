@@ -135,7 +135,6 @@
     return true;
   }
 
-  const inPrograms = id => DATA.PROGRAMS.concat(S().programs || []).some(p => p.items.some(i => i.ex === id));
   function lastDoneDays(id) { const h = history(id); return h.length ? D.diff(h[h.length - 1].d, D.today()) : 99; }
 
   const GROUP_NAME = g => DATA.GROUPS[g].toLowerCase();
@@ -143,13 +142,71 @@
 
   function lastOf(type) { const w = sorted().filter(x => x.type === type); return w[w.length - 1]; }
 
-  function programDue() {
-    const last = id => { const w = sorted().filter(x => x.src === id); return w.length ? w[w.length - 1].d : null; };
-    const a = last('dag1'), b = last('dag2');
-    if (!a && !b) return { id: 'dag1', why: 'Du starter med Dag 1 fra programmet ditt.' };
-    if (!b) return { id: 'dag2', why: 'Dag 1 er gjort. Nå er det Dag 2 sin tur.' };
-    if (!a) return { id: 'dag1', why: 'Dag 2 er gjort. Nå er det Dag 1 sin tur.' };
-    return a <= b ? { id: 'dag1', why: 'Dag 2 var sist (' + D.rel(b) + '). Nå er det Dag 1 sin tur.' } : { id: 'dag2', why: 'Dag 1 var sist (' + D.rel(a) + '). Nå er det Dag 2 sin tur.' };
+  // ---------- programmer ----------
+  function programs() {
+    const s = S(); const own = s.programs || []; const hidden = s.hiddenPrograms || [];
+    const base = DATA.PROGRAMS.filter(p => !hidden.includes(p.id)).map(p => own.find(x => x.id === p.id) || p);
+    return base.concat(own.filter(x => !DATA.PROGRAMS.some(b => b.id === x.id)));
+  }
+  const inPrograms = id => programs().some(p => p.items.some(i => i.ex === id));
+  function lastProgramDay(id) { const w = sorted().filter(x => x.src === id); return w.length ? w[w.length - 1].d : null; }
+  function programEquip(p) {
+    const reqs = p.items.map(i => EX[i.ex] && EX[i.ex].req).filter(Boolean);
+    if (reqs.includes('gym')) return 'full';
+    if (reqs.some(r => r === 'db' || r === 'bench')) return 'db';
+    return 'bw';
+  }
+  function programItems(prog) {
+    return prog.items.filter(it => EX[it.ex]).map(it => {
+      if (EX[it.ex].kind === 'cardio') { const m = mainInterval(); return { ex: it.ex, cardio: Object.assign({ speed: m ? m.speed : 10, walk: m ? m.walk : 6, sid: m ? m.id : null }, it.cardio) }; }
+      const tg = target(it.ex, it); return { ex: it.ex, reps: tg.reps, w: tg.w, note: tg.note, up: tg.up, max: tg.max, range: it.range };
+    });
+  }
+  function programEst(prog) { return estimate(prog.items.filter(it => EX[it.ex]).map(it => ({ ex: it.ex, reps: it.reps, cardio: it.cardio })), 90); }
+  const fitsLen = (est, len) => len === 'kort' ? est <= 35 : est >= 30;
+  function programCandidates(o) {
+    return programs().filter(p => p.rotate !== false && (p.place || 'gym') === o.place && p.items.length && fitsLen(programEst(p), o.len) &&
+      (o.place === 'gym' || (o.equip === 'bw' ? programEquip(p) === 'bw' : programEquip(p) !== 'full')));
+  }
+  function pickProgram(o) {
+    const cands = programCandidates(o); if (!cands.length) return null;
+    const gs = groupState(); const t = D.today(); let best = null;
+    cands.forEach((p, i) => {
+      const last = lastProgramDay(p.id); const since = last ? D.diff(last, t) : 99;
+      const groups = [...new Set(p.items.map(it => EX[it.ex] && EX[it.ex].g[0]).filter(Boolean))];
+      const need = groups.length ? groups.reduce((a, g) => a + Math.max(0, gs[g].need), 0) / groups.length : 0;
+      const sc = Math.min(since, 14) + need * 3 - (since < 2 ? 10 : 0) - i * 0.01;
+      if (!best || sc > best.sc) best = { p, sc, last };
+    });
+    const others = cands.filter(p => p !== best.p).map(p => ({ p, last: lastProgramDay(p.id) })).filter(x => x.last).sort((a, b) => a.last < b.last ? 1 : -1);
+    let why;
+    if (others.length && (!best.last || others[0].last >= best.last)) why = '«' + others[0].p.name + '» var sist (' + D.rel(others[0].last) + '). Nå er det «' + best.p.name + '» sin tur.';
+    else if (!best.last) why = '«' + best.p.name + '» fra programmene dine er ikke gjort ennå.';
+    else why = '«' + best.p.name + '» ble sist gjort ' + D.rel(best.last) + '.';
+    return { prog: best.p, why };
+  }
+  function planFromProgram(prog, o, reasons) {
+    const items = programItems(prog);
+    const ups = items.filter(i => i.up).length;
+    if (ups) reasons.push(ups + (ups === 1 ? ' øvelse er klar for et hakk opp.' : ' øvelser er klare for et hakk opp.'));
+    const where = (prog.place || 'gym') === 'gym' ? 'på senteret' : 'hjemme';
+    return { kind: 'styrke', title: prog.name, sub: (prog.tag ? prog.tag + ' · ' : '') + where, items, rest: 90, est: estimate(items, 90), src: prog.id, len: o.len, place: prog.place || 'gym', equip: o.equip, reasons, program: true };
+  }
+  function fromProgram(pid) {
+    const prog = programs().find(p => p.id === pid); if (!prog) return null;
+    const est = programEst(prog);
+    return planFromProgram(prog, { len: est <= 30 ? 'kort' : 'lang', equip: (prog.place || 'gym') === 'gym' ? 'full' : programEquip(prog) }, []);
+  }
+  // Et balansert utkast til et nytt program
+  function draftProgram(place, equip, len, extra) {
+    const r = rng(hash(D.today() + place + equip + len) + (extra || 0) * 7919);
+    const groups = len === 'kort' ? ['bein', 'rygg', 'bryst', 'kjerne'] : ['bein', 'bakside', 'rygg', 'bryst', 'skuldre', 'armer', 'kjerne'];
+    const pool = Object.values(EX).filter(ex => allowed(ex, place, equip)); const used = new Set();
+    return groups.map(g => {
+      const c = pool.filter(ex => ex.g[0] === g && !used.has(ex.id)).map(ex => ({ ex, s: (ex.minor ? -0.8 : 0) + ((ex.g2 || []).length >= 2 ? 0.4 : 0) + (inPrograms(ex.id) ? 0.3 : 0) + (equip !== 'bw' && ex.load !== 'bw' ? 0.7 : 0) + r() }));
+      if (!c.length) return null; c.sort((a, b) => b.s - a.s); const ex = c[0].ex; used.add(ex.id);
+      return { ex: ex.id, reps: Array(ex.sets || 3).fill(ex.reps[1]), range: ex.reps.slice(), w: ['bb', 'db', 'machine'].includes(ex.load) ? ex.start : undefined };
+    }).filter(Boolean);
   }
 
   function estimate(items, rest) {
@@ -176,7 +233,7 @@
       if (!cands.length) return null;
       cands.forEach(ex => {
         const ld = lastDoneDays(ex.id);
-        ex._s = 1 + (ex.minor ? -0.7 : 0) + (inPrograms(ex.id) ? 0.6 : 0) + (ld < 99 ? 0.35 : 0) - (ld < 4 ? 0.9 : 0) + ((ex.g2 || []).length >= 2 ? 0.3 : 0) + r() * 0.7;
+        ex._s = 1 + (ex.minor ? -0.7 : 0) + (o.equip !== 'bw' && ex.load !== 'bw' ? 0.5 : 0) + (inPrograms(ex.id) ? 0.6 : 0) + (ld < 99 ? 0.35 : 0) - (ld < 4 ? 0.9 : 0) + ((ex.g2 || []).length >= 2 ? 0.3 : 0) + r() * 0.7;
       });
       cands.sort((a, b) => b._s - a._s);
       used.add(cands[0].id); return cands[0];
@@ -203,20 +260,101 @@
     return { kind: 'styrke', title, sub: cap(rank.slice(0, 3).map(GROUP_NAME).join(', ')) + ' · ' + place, items, rest, est: estimate(items, rest), src: 'forslag', len: o.len, place: o.place, equip: o.equip, reasons };
   }
 
-  function runPlan(o, reasons, thisWeek) {
-    const R = S().run; const short = o.len === 'kort'; const outdoor = o.place !== 'gym';
-    const intervalsThisWeek = thisWeek.filter(w => w.type === 'lop' && w.run && w.run.kind === 'intervall').length;
-    if (intervalsThisWeek >= 1 && thisWeek.filter(w => w.type === 'lop').length >= 1 && !o.forceIntervals) {
-      const min = short ? 20 : 35;
-      reasons.push('Du har allerede hatt intervaller denne uka. En rolig tur bygger utholdenhet uten å slite.');
-      return { kind: 'lop', mode: 'rolig', title: 'Rolig løpetur', sub: min + ' minutter i pratetempo', min, est: min, outdoor, len: o.len, place: o.place, reasons, src: 'forslag' };
+  // ---------- løpeprogram ----------
+  function runProg() {
+    const s = S();
+    if (!s.runProg) {
+      const t = DATA.RUN_TEMPLATES[0]; const R = s.run || {};
+      s.runProg = { id: uid(), tpl: t.id, name: t.n, sessions: t.sessions.map(x => Object.assign({ id: uid() }, x)) };
+      const iv = s.runProg.sessions[0];
+      if (R.speed) Object.assign(iv, { speed: R.speed, walk: R.walk ?? iv.walk, reps: R.reps ?? iv.reps, work: R.work ?? iv.work, rest: R.rest ?? iv.rest, warm: R.warm ?? iv.warm, cool: R.cool ?? iv.cool });
+      s.runProg.sessions.forEach(x => { if (x.speed) x.startSpeed = (x === iv && R.startSpeed) || x.speed; });
+      Store.save();
     }
-    const reps = short ? 3 : R.reps, work = short ? 3 : R.work, rest = short ? 2 : R.rest;
-    const warm = short ? 4 : R.warm, cool = short ? 3 : R.cool;
-    const est = warm + reps * (work + rest) + cool;
-    const sp = R.speed.toLocaleString('nb-NO', { minimumFractionDigits: 1 });
-    reasons.push(outdoor ? 'Intervaller ute: løp hardt i dragene og gå rolig i pausene.' : 'Neste fart på mølla: ' + sp + ' km/t. Klarer du alle dragene, øker den med 0,2 km/t neste gang.');
-    return { kind: 'lop', mode: 'intervall', title: (short ? 'Korte intervaller ' : 'Intervaller ') + reps + ' × ' + work, sub: outdoor ? 'Ute · ca. ' + est + ' min' : sp + ' km/t løp · ' + R.walk.toLocaleString('nb-NO', { minimumFractionDigits: 1 }) + ' km/t gange', reps, work, rest, warm, cool, speed: R.speed, walk: R.walk, est, outdoor, len: o.len, place: o.place, reasons, src: 'forslag' };
+    return s.runProg;
+  }
+  function mainInterval() { const P = runProg(); return P.sessions.find(x => x.type === 'intervall' && x.where === 'molle') || P.sessions.find(x => x.type === 'intervall') || null; }
+  const isRunW = w => w.type === 'lop' || !!(w.run && w.run.kind);
+  const isHardRun = w => !!(w.run && (w.run.kind === 'intervall' || w.run.kind === 'terskel'));
+  const stageOf = s => DATA.STAGES[Math.min(s.stage || 0, DATA.STAGES.length - 1)];
+  function sessionEst(s) {
+    if (s.type === 'rolig' || s.type === 'langtur') return s.min;
+    if (s.type === 'gaalop') { const st = stageOf(s); return 10 + st.reps * st.work + Math.max(0, st.reps - 1) * st.rest; }
+    return (s.warm || 0) + s.reps * s.work + Math.max(0, s.reps - 1) * s.rest + (s.cool || 0);
+  }
+  const f1 = n => (Math.round(n * 10) / 10).toLocaleString('nb-NO', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const fmin = n => (Math.round(n * 10) / 10).toLocaleString('nb-NO');
+  function sessionSummary(s) {
+    if (s.type === 'rolig') return s.min + ' min' + (s.where === 'molle' ? ' · ' + f1(s.speed) + ' km/t' : ' i pratetempo');
+    if (s.type === 'langtur') return s.min + ' min' + (s.where === 'molle' ? ' · ' + f1(s.speed) + ' km/t' : ' rolig') + (s.max && s.min < s.max ? ' · mål ' + s.max : '');
+    if (s.type === 'gaalop') { const st = stageOf(s); return 'Trinn ' + ((s.stage || 0) + 1) + ' av ' + DATA.STAGES.length + ' · ' + (st.rest ? st.reps + ' × ' + fmin(st.work) + ' min løp' : fmin(st.work) + ' min sammenhengende'); }
+    return s.reps + ' × ' + fmin(s.work) + ' min' + (s.where === 'molle' ? ' · ' + f1(s.speed) + ' km/t' : ' · ' + (s.type === 'terskel' ? 'terskeltempo' : 'hardt'));
+  }
+  function runPlanFrom(s, len, reasons) {
+    const short = len === 'kort';
+    const p = { kind: 'lop', mode: s.type, sid: s.id, title: s.name, outdoor: s.where !== 'molle', speed: s.speed, walk: s.walk, reasons: reasons || [], src: 'lopeprogram', len };
+    if (s.type === 'rolig' || s.type === 'langtur') { p.min = short ? Math.min(s.min, 25) : s.min; p.scaled = p.min < s.min; }
+    else if (s.type === 'gaalop') { const st = stageOf(s); Object.assign(p, { reps: st.reps, work: st.work, rest: st.rest, warm: 5, cool: 5, stage: s.stage || 0 }); }
+    else {
+      Object.assign(p, { reps: s.reps, work: s.work, rest: s.rest, warm: s.warm || 0, cool: s.cool || 0 });
+      if (short) {
+        p.warm = Math.min(p.warm, 5); p.cool = Math.min(p.cool, 3);
+        while (p.reps > 2 && p.warm + p.reps * p.work + (p.reps - 1) * p.rest + p.cool > 28) p.reps--;
+        p.scaled = p.reps < s.reps;
+      }
+    }
+    p.est = Math.round(p.min || (p.warm + p.reps * p.work + Math.max(0, p.reps - 1) * p.rest + p.cool));
+    p.sub = sessionSummary(Object.assign({}, s, p.min ? { min: p.min } : s.type === 'gaalop' ? {} : { reps: p.reps }));
+    if ((s.type === 'intervall' || s.type === 'terskel') && /×/.test(s.name) && !p.scaled) p.sub = DATA.RUN_TYPES[s.type].n + ' · ' + (s.where === 'molle' ? f1(s.speed) + ' km/t på mølla' : (s.type === 'terskel' ? 'terskeltempo ute' : 'hardt tempo ute'));
+    if (p.scaled) p.reasons.push('Kortet ned for å passe en kort økt.');
+    return p;
+  }
+  function runSuggest(o, reasons, thisWeek) {
+    const P = runProg(); const ses = P.sessions;
+    if (!ses.length) return runPlanFrom({ id: null, type: 'rolig', name: 'Rolig tur', where: 'ute', min: 30, speed: 8.5 }, o.len, reasons);
+    const t = D.today(); const runs = sorted().filter(isRunW);
+    const last = runs[runs.length - 1];
+    const lastHard = last && isHardRun(last) && D.diff(last.d, t) <= 2;
+    const hardWeek = thisWeek.filter(w => isRunW(w) && isHardRun(w)).length;
+    const maxHard = (S().profile.runGoal || 1) >= 3 ? 2 : 1;
+    const lastDone = id => { const w = runs.filter(x => x.run && x.run.sid === id).pop(); return w ? w.d : null; };
+    const want = o.place === 'gym' ? 'molle' : 'ute';
+    let pick = o.pickSid && ses.find(x => x.id === o.pickSid);
+    if (!pick) {
+      let best = null;
+      ses.forEach((s, i) => {
+        const ld = lastDone(s.id); const since = ld ? D.diff(ld, t) : 99; const hard = DATA.RUN_TYPES[s.type].hard; const est = sessionEst(s);
+        const sc = Math.min(since, 14) + (s.where === want ? 4 : -2) + (hard ? (lastHard ? -20 : 0) + (hardWeek >= maxHard ? -15 : 2) : 0) + (o.len === 'kort' && est > 40 ? -3 : 0) + (o.len === 'lang' && est < 25 ? -3 : 0) - i * 0.1;
+        if (!best || sc > best.sc) best = { s, sc };
+      });
+      pick = best.s;
+    }
+    const ld = lastDone(pick.id); const hard = DATA.RUN_TYPES[pick.type].hard;
+    if (lastHard && !hard && ses.some(x => DATA.RUN_TYPES[x.type].hard)) reasons.push('Du hadde en hard løpeøkt ' + D.rel(last.d) + '. En rolig økt nå gir kroppen tid til å bli sterkere.');
+    else if (!ld) reasons.push('«' + pick.name + '» fra løpeprogrammet ditt er ikke gjort ennå.');
+    else if (D.diff(ld, t) >= 7) reasons.push('«' + pick.name + '» har ikke vært gjort på ' + D.diff(ld, t) + ' dager.');
+    else reasons.push('Neste økt i løpeprogrammet «' + P.name + '».');
+    if (pick.type === 'intervall' || pick.type === 'terskel') reasons.push(pick.where === 'molle' ? 'Fart på dragene: ' + f1(pick.speed) + ' km/t. Klarer du alle, øker den ' + (pick.type === 'intervall' ? '0,2' : '0,1') + ' km/t neste gang.' : (pick.type === 'intervall' ? 'Løp hardt i dragene og gå eller jogg rolig i pausene.' : 'Hold et tempo der du så vidt kan snakke.'));
+    if (pick.type === 'langtur') reasons.push(pick.min + ' minutter rolig.' + (pick.max && pick.min < pick.max ? ' Går det fint, blir neste langtur ' + Math.min(pick.max, pick.min + 5) + ' min.' : ''));
+    if (pick.type === 'gaalop') reasons.push('Trinn ' + ((pick.stage || 0) + 1) + ' av ' + DATA.STAGES.length + '. Går det greit, rykker du opp neste gang.');
+    return runPlanFrom(pick, o.len, reasons);
+  }
+  // Progresjon etter en løpeøkt. Gir en kort tekst om neste gang.
+  function progressRun(sid, feel, complete) {
+    const s = sid && runProg().sessions.find(x => x.id === sid); if (!s) return null;
+    s.done = (s.done || 0) + 1; const ok = complete && (feel === 'lett' || feel === 'passe'); let msg = null;
+    if (s.type === 'intervall' && ok) {
+      if (s.where === 'molle') { s.speed = Math.round((s.speed + 0.2) * 10) / 10; msg = 'Neste gang: ' + f1(s.speed) + ' km/t på dragene.'; }
+      else if (feel === 'lett' && s.reps < 10) { s.reps++; msg = 'Neste gang: ' + s.reps + ' drag.'; }
+    }
+    if (s.type === 'terskel' && ok) {
+      if (s.where === 'molle') { s.speed = Math.round((s.speed + 0.1) * 10) / 10; msg = 'Neste gang: ' + f1(s.speed) + ' km/t i terskeldragene.'; }
+      else if (s.work < 20) { s.work += 1; msg = 'Neste gang: ' + s.reps + ' × ' + s.work + ' min.'; }
+    }
+    if (s.type === 'langtur' && complete && feel !== 'tungt' && (!s.max || s.min < s.max)) { s.min = Math.min(s.max || 999, s.min + 5); msg = 'Neste langtur: ' + s.min + ' minutter.'; }
+    if (s.type === 'gaalop' && ok && (s.stage || 0) < DATA.STAGES.length - 1) { s.stage = (s.stage || 0) + 1; msg = 'Du rykker opp til trinn ' + (s.stage + 1) + ' av ' + DATA.STAGES.length + '.'; }
+    Store.save();
+    return msg;
   }
 
   const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
@@ -251,29 +389,13 @@
     if (thisWeek.length) reasons.unshift('Du har ' + thisWeek.length + ' av ' + goal() + ' økter denne uka.');
     else if (lastWeek.length) reasons.unshift('Ny uke. Forrige uke ble det ' + lastWeek.length + (lastWeek.length === 1 ? ' økt.' : ' økter.'));
 
-    if (kind === 'lop') return runPlan(o, reasons, thisWeek);
+    if (kind === 'lop') return runSuggest(o, reasons, thisWeek);
 
-    if (o.place === 'gym' && o.len === 'lang' && !o.variation) {
-      const due = programDue(); const prog = DATA.PROGRAMS.find(p => p.id === due.id);
-      reasons.push(due.why);
-      const items = prog.items.map(it => {
-        if (EX[it.ex].kind === 'cardio') { const R = S().run; return { ex: it.ex, cardio: Object.assign({ speed: R.speed, walk: R.walk }, it.cardio) }; }
-        const tg = target(it.ex, it); return { ex: it.ex, reps: tg.reps, w: tg.w, note: tg.note, up: tg.up, max: tg.max, range: it.range };
-      });
-      const ups = items.filter(i => i.up).length;
-      if (ups) reasons.push(ups + (ups === 1 ? ' øvelse er klar for et hakk opp.' : ' øvelser er klare for et hakk opp.'));
-      return { kind: 'styrke', title: prog.name, sub: prog.tag + ' · på senteret', items, rest: 90, est: estimate(items, 100), src: prog.id, len: 'lang', place: 'gym', equip: 'full', reasons, program: true };
+    if (!o.variation) {
+      const pp = o.pickProgram ? { prog: programs().find(p => p.id === o.pickProgram), why: '' } : pickProgram(o);
+      if (pp && pp.prog) { if (pp.why) reasons.push(pp.why); return planFromProgram(pp.prog, o, reasons); }
     }
     return strengthPlan(o, reasons);
-  }
-
-  function fromProgram(pid) {
-    const prog = DATA.PROGRAMS.concat(S().programs || []).find(p => p.id === pid); if (!prog) return null;
-    const items = prog.items.map(it => {
-      if (EX[it.ex].kind === 'cardio') { const R = S().run; return { ex: it.ex, cardio: Object.assign({ speed: R.speed, walk: R.walk }, it.cardio) }; }
-      const tg = target(it.ex, it); return { ex: it.ex, reps: tg.reps, w: tg.w, note: tg.note, up: tg.up, max: tg.max, range: it.range };
-    });
-    return { kind: 'styrke', title: prog.name, sub: prog.tag || '', items, rest: 90, est: estimate(items, 90), src: prog.id, len: 'lang', place: prog.place || 'gym', reasons: [], program: true };
   }
 
   function alternatives(exId, place, equip) {
@@ -395,7 +517,7 @@
     const habBest = Math.max(0, ...s.habits.map(h => longestHabit(h.id)));
     return {
       workouts: s.workouts.length, fullWeeks: fullWeeks().length, streak: weekStreak(), bestStreak: bestWeekStreak(),
-      prs: prCount(), speedGain: Math.round(((s.run.speed || 10) - (s.run.startSpeed || s.run.speed || 10)) * 10) / 10,
+      prs: prCount(), speedGain: (m => m ? Math.round((m.speed - (m.startSpeed || m.speed)) * 10) / 10 : 0)(mainInterval()),
       choices: s.choiceLog.length, constellations: constellationsDone().length, habBest,
       extras: extrasDone(), weights: s.weights.length, peaks: Store.level(Store.totalHm()).done,
     };
@@ -442,6 +564,7 @@
   window.E = {
     rng, hash, fmtKg, sorted, inWeek, weekCount, weeks, fullWeeks, weekStreak, history, best, e1rm, target, groupState, suggest, fromProgram,
     alternatives, allowed, estimate, roomTypes, extraIndex, swapExtra, extrasDone, cleanItems, weekPlan, cleanToday, maintList,
-    habitStreak, choicesOn, starsInMonth, constellationFor, constellationsDone, stats, checkBadges, badgeProgress, weightTrend, programDue, goal, cap, ORDER,
+    habitStreak, choicesOn, starsInMonth, constellationFor, constellationsDone, stats, checkBadges, badgeProgress, weightTrend, goal, cap, ORDER,
+    programs, programEst, programEquip, draftProgram, pickProgram, runProg, mainInterval, sessionEst, sessionSummary, runPlanFrom, runSuggest, progressRun, isRunW,
   };
 })();

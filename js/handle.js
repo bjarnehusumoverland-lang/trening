@@ -18,7 +18,7 @@
       let it = list().find(i => norm(i.n) === norm(n));
       if (it) { it.done = false; it.ts = Date.now(); }
       else { it = { id: uid(), n: n[0].toUpperCase() + n.slice(1), done: false, ts: Date.now() }; list().unshift(it); }
-      if (o.gear) it.gear = o.gear; if (o.src) it.src = o.src;
+      if (o.gear) it.gear = o.gear; if (o.src) it.src = o.src; if (o.note) it.note = o.note;
       const h = S().shopHist = S().shopHist || {}; const k = norm(n);
       h[k] = { n: it.n, c: (h[k] ? h[k].c : 0) + 1, ts: Date.now() };
       Store.save(); return it;
@@ -93,9 +93,74 @@
 
   A.tips = el => Tips.open(el.dataset.kind, el.dataset.key, el.dataset.sub);
 
+  // ---------- årshjulet: det som er lurt å kjøpe før det trengs ----------
+  const md = d => d.slice(5);
+  const inWindow = (it, d) => it.fra <= it.til ? md(d) >= it.fra && md(d) <= it.til : md(d) >= it.fra || md(d) <= it.til;
+  // Et vindu som går over nyttår (nov–feb) hører til året det startet.
+  const seasonYear = (it, d) => { const y = +d.slice(0, 4); return it.fra > it.til && md(d) <= it.til ? y - 1 : y; };
+  const sstate = () => (S().season = S().season || {});
+  const seasonStatus = (it, d) => { const st = sstate()[it.id]; return st && st.y === seasonYear(it, d) ? st.s : null; };
+  const endDate = (it, d) => { const y = +d.slice(0, 4); const e = y + '-' + it.til; return e < d ? (y + 1) + '-' + it.til : e; };
+  const SEASON_IC = { vinter: 'snow', host: 'leaf', var: 'leaf', sommer: 'sun' };
+  const fits = it => { if (!it.r) return true; const rooms = E.roomTypes(); return it.r.some(r => rooms.has(r)); };
+  // I sesong nå, ikke avgjort ennå i år, og ikke allerede på lista. Det med kortest tid igjen først.
+  Shop.seasonNow = () => {
+    const d = D.today();
+    return DATA.SEASON.filter(it => inWindow(it, d) && fits(it) && !seasonStatus(it, d) && !Shop.has(it.n))
+      .sort((a, b) => D.diff(d, endDate(a, d)) - D.diff(d, endDate(b, d)));
+  };
+  // Ikonet følger årstiden vi er i nå.
+  Shop.seasonIcon = () => { const m = +D.today().slice(5, 7); return m === 12 || m <= 2 ? 'snow' : m >= 6 && m <= 8 ? 'sun' : 'leaf'; };
+  function seasonRow(it) {
+    const d = D.today();
+    return `<div class="li season-row"><span class="grow"><span class="t">${esc(it.n)}</span><span class="s">${esc(it.why)}</span><span class="due">Lurt før ${D.short(endDate(it, d))}</span></span>
+      <span class="season-act"><button class="icon-btn sm" data-a="seasonSkip" data-id="${it.id}" aria-label="Ikke aktuelt: ${esc(it.n)}">${ic('x')}</button><button class="btn soft small" data-a="seasonAdd" data-id="${it.id}">${ic('plus')} Liste</button></span></div>`;
+  }
+  function seasonBlock() {
+    const now = Shop.seasonNow();
+    if (!now.length) return `<button class="tune-btn season-all" data-a="seasonAll">${ic('calendar')} Årshjul for innkjøp ${ic('chev')}</button>`;
+    return `<div class="section-h"><h2>Lurt å kjøpe nå</h2><button class="link" data-a="seasonAll">Hele året</button></div>
+      <section class="card card-tight"><div class="list">${now.slice(0, 3).map(seasonRow).join('')}</div>
+        ${now.length > 3 ? `<details class="more"><summary class="tune-btn">Vis flere (${now.length - 3}) ${ic('down')}</summary><div class="list">${now.slice(3).map(seasonRow).join('')}</div></details>` : ''}</section>`;
+  }
+  const findSeason = id => DATA.SEASON.find(x => x.id === id);
+  A.seasonAdd = el => {
+    const it = findSeason(el.dataset.id); if (!it) return; const d = D.today();
+    Shop.add(it.n, { note: 'Årshjulet · ' + DATA.SEASONS[it.s].toLowerCase() }); sstate()[it.id] = { y: seasonYear(it, d), s: 'lagt' }; Store.save();
+    refresh(); if (seasonSheet && !seasonSheet.closed) seasonSheet.set(seasonAll()); UI.haptic(6);
+    UI.toast(esc(it.n) + ' står på handlelista.', { icon: 'list' });
+  };
+  A.seasonSkip = el => {
+    const it = findSeason(el.dataset.id); if (!it) return; const d = D.today(); const prev = sstate()[it.id];
+    sstate()[it.id] = { y: seasonYear(it, d), s: 'hopp' }; Store.save(); refresh(); if (seasonSheet && !seasonSheet.closed) seasonSheet.set(seasonAll());
+    UI.toast('Skjult resten av sesongen.', { icon: 'check', undo: () => { if (prev) sstate()[it.id] = prev; else delete sstate()[it.id]; Store.save(); refresh(); if (seasonSheet && !seasonSheet.closed) seasonSheet.set(seasonAll()); } });
+  };
+  A.seasonUndo = el => { delete sstate()[el.dataset.id]; Store.save(); refresh(); if (seasonSheet && !seasonSheet.closed) seasonSheet.set(seasonAll()); };
+
+  // Hele året, fra årstiden vi er i nå.
+  let seasonSheet = null;
+  function seasonAll() {
+    const d = D.today(); const m = +d.slice(5, 7);
+    const cur = m >= 9 && m <= 11 ? 'host' : m === 12 || m <= 2 ? 'vinter' : m <= 5 ? 'var' : 'sommer';
+    const order = ['host', 'vinter', 'var', 'sommer']; const start = order.indexOf(cur);
+    const seq = order.slice(start).concat(order.slice(0, start));
+    const y = d.slice(0, 4);
+    const rowA = it => {
+      const st = seasonStatus(it, d); const on = Shop.has(it.n); const now = inWindow(it, d);
+      const act = on ? `<span class="pill mose">${ic('check')} På lista</span>`
+        : st === 'hopp' ? `<button class="tune-btn" data-a="seasonUndo" data-id="${it.id}">Angre</button>`
+        : `<button class="btn soft small" data-a="seasonAdd" data-id="${it.id}">${ic('plus')} Liste</button>`;
+      return `<div class="li season-row ${st === 'hopp' ? 'skipped' : ''}"><span class="grow"><span class="t">${esc(it.n)}${now && !st && !on ? ' <span class="pill glo">Nå</span>' : ''}</span><span class="s">${D.short(y + '-' + it.fra)}–${D.short(y + '-' + it.til)}${st === 'hopp' ? ' · skjult i år' : ''}</span></span><span class="season-act">${act}</span></div>`;
+    };
+    return `<p class="muted">Ting det er lurt å kjøpe før du trenger dem. Forslagene dukker opp på handlelista når det er tid.</p>
+      ${seq.map(s => { const items = DATA.SEASON.filter(it => it.s === s && fits(it)); return items.length ? `<div class="lbl tips-lbl">${ic(SEASON_IC[s])} ${DATA.SEASONS[s]}</div><div class="list">${items.map(rowA).join('')}</div>` : ''; }).join('')}`;
+  }
+  A.seasonAll = () => { seasonSheet = UI.sheet({ title: 'Årshjul for innkjøp', cls: 'season-sheet', body: seasonAll(), onClose: () => { seasonSheet = null; } }); };
+
   // ---------- handlelista som visning (Hjem → Handleliste) ----------
   function row(i) {
-    return `<div class="li shop-row ${i.done ? 'done' : ''}"><button class="shop-main" data-a="shopToggle" data-id="${i.id}"><span class="ck ${i.done ? 'on' : ''}">${ic('check')}</span><span class="grow"><span class="t">${esc(i.n)}</span>${i.src ? `<span class="s">Til «${esc(i.src)}»</span>` : ''}</span></button><button class="icon-btn sm" data-a="shopDel" data-id="${i.id}" aria-label="Fjern ${esc(i.n)}">${ic('x')}</button></div>`;
+    const sub = i.src ? `Til «${esc(i.src)}»` : i.note ? esc(i.note) : '';
+    return `<div class="li shop-row ${i.done ? 'done' : ''}"><button class="shop-main" data-a="shopToggle" data-id="${i.id}"><span class="ck ${i.done ? 'on' : ''}">${ic('check')}</span><span class="grow"><span class="t">${esc(i.n)}</span>${sub ? `<span class="s">${sub}</span>` : ''}</span></button><button class="icon-btn sm" data-a="shopDel" data-id="${i.id}" aria-label="Fjern ${esc(i.n)}">${ic('x')}</button></div>`;
   }
   function body() {
     const items = list(); const open = items.filter(i => !i.done); const done = items.filter(i => i.done);
@@ -103,7 +168,8 @@
     return `${sug.length ? `<div class="hscroll shop-sug" aria-label="Ofte kjøpt">${sug.map(x => `<button class="chip" data-a="shopAdd" data-n="${esc(x.n)}">${ic('plus')} ${esc(x.n)}</button>`).join('')}</div>` : ''}
       <section class="card card-tight mt">${open.length ? `<div class="list">${open.map(row).join('')}</div>` : `<p class="empty">Lista er tom. Skriv inn det du trenger, eller legg til utstyr fra tipsene i Husplanen.</p>`}
         ${done.length ? `<details class="more"${App.shopDoneOpen ? ' open' : ''}><summary class="tune-btn" data-a="shopDoneOpen">I kurven (${done.length}) ${ic('down')}</summary><div class="list">${done.map(row).join('')}</div><button class="btn ghost small" style="margin:8px 0 4px" data-a="shopClear">Tøm kurven</button></details>` : ''}
-      </section>`;
+      </section>
+      ${seasonBlock()}`;
   }
   Shop.view = () => `<form class="shop-add" id="shopForm" autocomplete="off"><input class="input" id="shopIn" placeholder="Legg til en vare" aria-label="Legg til en vare" enterkeyhint="done"><button class="btn primary" type="submit" aria-label="Legg til">${ic('plus')}</button></form>
     <div id="shopBody">${body()}</div>`;

@@ -349,7 +349,7 @@
         </div></div>
         <div class="qgroup"><div class="eyebrow">Hjemme</div><div class="list">
           <button class="qrow" data-a="houseExtra">${ic('broom')}<span class="grow"><span class="t">Dagens ekstraoppgave er gjort</span></span>${(s.house.extraLog[t] || {}).done ? `<span class="meta" style="color:var(--mose)">${ic('check')} Gjort</span>` : `<span class="add">${ic('plus')}</span>`}</button>
-          <button class="qrow" data-a="go" data-tab="hjem" data-sub="shop">${ic('list')}<span class="grow"><span class="t">Handleliste</span>${Shop.open().length ? `<span class="s">${Shop.open().length} ${Shop.open().length === 1 ? 'vare' : 'varer'} på lista</span>` : ''}</span>${ic('chev')}</button>
+          <button class="qrow" data-a="go" data-tab="hjem" data-sub="shop">${ic('list')}<span class="grow"><span class="t">Handleliste</span>${Shop.open().length ? `<span class="s">${Shop.open().length} ${Shop.open().length === 1 ? 'vare' : 'varer'} på lista</span>` : Shop.seasonNow().length ? `<span class="s">Lurt nå: ${esc(Shop.seasonNow()[0].n.toLowerCase())}</span>` : ''}</span>${ic('chev')}</button>
           <button class="qrow" data-a="igang">${ic('clock')}<span class="grow"><span class="t">Bare hjelp meg i gang</span><span class="s">Gjør starten liten, og begynn i noen minutter</span></span>${ic('chev')}</button>
         </div></div>
         <div class="qgroup"><div class="eyebrow">Vaner i dag</div>

@@ -28,6 +28,7 @@
     const laterRow = m => `<div class="li"><span class="grow"><span class="t" style="display:block;font-weight:500">${esc(m.n)}</span><span class="s">Om ${m.left} ${m.left === 1 ? 'dag' : 'dager'}</span></span><button class="link-btn" data-a="maintUndo" data-id="${m.id}">Angre</button></div>`;
     return `<header class="top"><div><div class="eyebrow">Uke ${D.weekNo(t)}</div><h1 class="display">Husplanen</h1></div><button class="avatar" data-a="houseSetup" aria-label="Min bolig">${ic('house')}</button></header>
       ${subnav()}
+      ${(n => n.length ? `<button class="season-hint" data-a="go" data-tab="hjem" data-sub="shop">${ic(Shop.seasonIcon())}<span class="grow">Lurt å kjøpe nå: <b>${esc(n[0].n.toLowerCase())}</b>${n.length > 1 ? ' og ' + (n.length - 1) + ' til' : ''}</span>${ic('chev')}</button>` : '')(Shop.seasonNow())}
       <section class="card"><div class="flex"><div style="position:relative">${UI.ring(doneExtra / 7, 74, 8, 'mose-ring')}<div style="position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-size:1.15rem" class="num">${doneExtra}</div></div>
         <div class="grow"><div class="eyebrow">Denne uka</div><div style="font-family:var(--display);font-size:1.25rem;line-height:1.3;margin-top:2px">${doneExtra === 0 ? 'Ingen små ting ennå' : doneExtra === 1 ? 'Én liten ting gjort' : doneExtra + ' små ting gjort'}</div><div class="faint" style="font-size:.86rem">${doneClean ? 'Pluss ' + doneClean + ' fra vaskelista som bonus.' : 'Én liten ting om dagen holder. Resten er bonus.'}</div></div></div></section>
 

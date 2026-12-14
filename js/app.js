@@ -179,11 +179,12 @@
       <path d="M0 200 L60 150 L100 170 L150 120 L200 96 L250 128 L300 112 L350 150 L400 140 L400 230 L0 230 Z" fill="#3E4A64"/>
       <path d="M200 96 L188 112 L196 110 L200 118 L206 110 L214 113 Z" fill="#F1F2F4" opacity="${sno ? 1 : .85}"/>
       <path d="M0 230 L0 196 C80 186 160 204 240 196 C300 190 360 200 400 194 L400 230 Z" fill="#26323F"/>
-      <g class="flagpole"><path d="M200 96 L200 58" stroke="#F3EEE4" stroke-width="2"/><path d="M200 60 L226 66 L200 73 Z" fill="#E9B85E"/></g></svg>`;
+      <g class="flagpole"><path d="M200 96 L200 58" stroke="#F3EEE4" stroke-width="2"/><path d="M200 60 L226 66 L200 73 Z" fill="#E9B85E"/></g>
+      ${window.Avatar ? `<g class="cheer-me">${Avatar.place(189, 103.5, 34, 'cheer')}</g>` : ''}</svg>`;
   }
   const Cel = window.Cel = {
     workout(w, info, close) {
-      const p = sceneParams({ drop: info.thisWeek, stones: info.thisWeek ? info.stones : E.weekCount(D.weekStart(D.today())), vb: '118 104 216 146' });
+      const p = sceneParams({ drop: info.thisWeek, cheer: true, stones: info.thisWeek ? info.stones : E.weekCount(D.weekStart(D.today())), vb: '118 104 216 146' });
       const prs = info.prs.map(pr => `<span class="pill okker">${ic('bolt')} ${esc(DATA.EX[pr.ex].n)}${pr.w ? ' ' + UI.nf(pr.w) + ' kg' : ''} × ${pr.r}</span>`).join('');
       const sets = (w.items || []).reduce((a, it) => a + (it.sets || []).filter(s => s.done).length, 0);
       const vol = (w.items || []).reduce((a, it) => a + (it.sets || []).filter(s => s.done).reduce((b, s) => b + (s.w || 0) * (s.r || 0), 0), 0);
@@ -336,20 +337,21 @@
   A.quick = () => {
     const s = S(); const t = D.today();
     const sh = UI.sheet({
-      title: 'Logg på ett trykk',
-      body: `<div class="eyebrow">Gode valg</div>
-        <div class="quick mt">${s.choices.map(c => `<button class="qbtn" data-a="choice" data-id="${c.id}"><span class="qi okker">${ic(c.id === 'kveld' ? 'night' : c.id === 'brus' ? 'glass' : 'snack')}</span><b>${esc(c.n)}</b><small>+${DATA.HM.choice} hm · én stjerne</small>${E.choicesOn(t, c.id) ? `<span class="count">${ic('star')} ${E.choicesOn(t, c.id)}</span>` : ''}</button>`).join('')}
-          <button class="qbtn" data-a="weight"><span class="qi fjord">${ic('scale')}</span><b>Vekt</b><small>Ett tall, to trykk</small></button></div>
-        <div class="eyebrow mt2">Trening</div>
-        <div class="quick mt">
-          <button class="qbtn" data-a="startToday"><span class="qi glo">${ic('play')}</span><b>Start dagens økt</b><small>Med figurer og pausetid</small></button>
-          <button class="qbtn" data-a="logWorkout"><span class="qi mose">${ic('stone')}</span><b>Logg gjort økt</b><small>Uten å gå gjennom den</small></button>
-          <button class="qbtn" data-a="startRun"><span class="qi fjord">${ic('timer')}</span><b>Intervallklokke</b><small>${(m => m ? E.sessionSummary(m) : 'Løpeprogrammet')(E.mainInterval())}</small></button>
-          <button class="qbtn" data-a="houseExtra"><span class="qi mose">${ic('broom')}</span><b>Dagens husoppgave</b><small>+${DATA.HM.extra} hm</small></button>
-        </div>
-        <button class="ig-entry mt2" data-a="igang"><span class="ig-ic">${ic('sparkle')}</span><span class="grow"><b>Bare hjelp meg i gang</b><small>Når noe står stille: gjør starten liten, og begynn i noen minutter</small></span>${ic('chev')}</button>
-        <div class="eyebrow mt2">Vaner i dag</div>
-        <div class="list mt">${s.habits.filter(h => h.on).map(h => { const on = (s.habitLog[t] || []).includes(h.id); return `<button class="li tap" data-a="habit" data-id="${h.id}"><span class="ck lyng ${on ? 'on' : ''}">${ic('check')}</span><span class="grow t">${esc(h.n)}</span></button>`; }).join('')}</div>`,
+      title: 'Logg',
+      body: `<div class="qgroup"><div class="eyebrow">Gode valg</div>
+          <div class="list">${s.choices.map(c => App.choiceRow(c, t)).join('')}</div></div>
+        <div class="qgroup"><div class="eyebrow">Kropp og trening</div><div class="list">
+          <button class="qrow" data-a="weight">${ic('scale')}<span class="grow"><span class="t">Vekt</span></span><span class="add">${ic('plus')}</span></button>
+          <button class="qrow" data-a="startToday">${ic('play')}<span class="grow"><span class="t">Start dagens økt</span></span>${ic('chev')}</button>
+          <button class="qrow" data-a="logWorkout">${ic('stone')}<span class="grow"><span class="t">Økt gjort uten appen</span></span><span class="add">${ic('plus')}</span></button>
+          <button class="qrow" data-a="startRun">${ic('timer')}<span class="grow"><span class="t">Intervallklokke</span><span class="s">${(m => m ? esc(E.sessionSummary(m)) : 'Løpeprogrammet')(E.mainInterval())}</span></span>${ic('chev')}</button>
+        </div></div>
+        <div class="qgroup"><div class="eyebrow">Hjemme</div><div class="list">
+          <button class="qrow" data-a="houseExtra">${ic('broom')}<span class="grow"><span class="t">Dagens ekstraoppgave er gjort</span></span>${(s.house.extraLog[t] || {}).done ? `<span class="meta" style="color:var(--mose)">${ic('check')} Gjort</span>` : `<span class="add">${ic('plus')}</span>`}</button>
+          <button class="qrow" data-a="igang">${ic('clock')}<span class="grow"><span class="t">Bare hjelp meg i gang</span><span class="s">Gjør starten liten, og begynn i noen minutter</span></span>${ic('chev')}</button>
+        </div></div>
+        <div class="qgroup"><div class="eyebrow">Vaner i dag</div>
+        <div class="list">${s.habits.filter(h => h.on).map(h => { const on = (s.habitLog[t] || []).includes(h.id); return `<button class="li tap slim" data-a="habit" data-id="${h.id}"><span class="ck ${on ? 'on' : ''}">${ic('check')}</span><span class="grow t">${esc(h.n)}</span></button>`; }).join('')}</div></div>`,
     });
     // lukk arket når en handling åpner noe nytt
     $$('[data-a=weight],[data-a=startToday],[data-a=logWorkout],[data-a=startRun],[data-a=houseExtra],[data-a=igang]', sh.el).forEach(b => b.addEventListener('click', () => sh.close()));
@@ -362,6 +364,7 @@
     const sh = UI.sheet({ title: 'Deg og appen', body: '' });
     const draw = () => {
       sh.set(`
+        <button class="av-row" data-x="avatar">${Avatar.portrait()}<span class="grow"><b>Avataren din</b><small>${Avatar.saved() ? 'Gjør øvelsene og følger deg i appen' : 'Lag din egen. Den gjør øvelsene med deg.'}</small></span>${ic('chev')}</button>
         <div class="field"><label for="nm">Navn</label><input id="nm" class="input" value="${esc(p.name)}" placeholder="Hva skal jeg kalle deg?" autocomplete="given-name"></div>
         <div class="card mt2" style="box-shadow:none;background:var(--papir-2)">
           <div class="setting"><div><div class="t">Økter i uka</div><div class="s">Så mange steiner har ukevarden</div></div>${UI.stepper('goal', p.weeklyGoal, { min: 1, max: 7 })}</div>
@@ -405,6 +408,7 @@
       $$('[data-choice-name]', sh.el).forEach(i => i.addEventListener('change', () => { const c = s.choices.find(x => x.id === i.dataset.choiceName); c.n = i.value.trim() || c.n; Store.save(); render(); }));
       $$('[data-choice-del]', sh.el).forEach(b => b.onclick = () => { s.choices = s.choices.filter(x => x.id !== b.dataset.choiceDel); Store.save(); draw(); render(); });
       sh.el.querySelector('[data-x=runprog]').onclick = () => { sh.close(); go('trening', 'lop'); };
+      sh.el.querySelector('[data-x=avatar]').onclick = () => Avatar.edit({ onDone: () => { if (!sh.closed) draw(); } });
       sh.el.querySelector('[data-x=addhabit]').onclick = () => { s.habits.push({ id: uid(), n: 'Ny vane', on: true }); Store.save(); draw(); render(); };
       sh.el.querySelector('[data-x=addchoice]').onclick = () => { s.choices.push({ id: uid(), n: 'Nytt godt valg', max: 2 }); Store.save(); draw(); render(); };
       sh.el.querySelector('[data-x=export]').onclick = () => { UI.download('driv-' + D.today() + '.json', Store.exportJson()); UI.toast('Sikkerhetskopien er lastet ned.', { icon: 'download' }); };

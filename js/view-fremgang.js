@@ -111,7 +111,7 @@
 
   Views.fremgang = () => {
     const sub = App.sub.fremgang;
-    return `<header class="top"><div><div class="eyebrow">Fremgang</div><h1 class="display">${{ samling: 'Samlingen din', vekt: 'Vekt', stat: 'Statistikk' }[sub]}</h1></div><button class="avatar" data-a="settings" aria-label="Innstillinger">${ic('settings')}</button></header>
+    return `<header class="top"><div><h1 class="display">${{ samling: 'Samlingen din', vekt: 'Vekt', stat: 'Statistikk' }[sub]}</h1></div><button class="avatar" data-a="settings" aria-label="Innstillinger">${ic('settings')}</button></header>
       ${subnav()}${{ samling, vekt, stat }[sub]()}`;
   };
 

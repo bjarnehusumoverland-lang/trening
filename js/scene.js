@@ -140,7 +140,7 @@ ${sno ? '<path d="M92 110 L84 116 L96 116 Z M150 104 L143 110 L156 110 Z M270 96
 <path d="M214 52 L222 66 L216 64 L211 70 L206 63 Z" fill="#E9EDF2" opacity="${sno ? '.95' : '.7'}"/>
 <path d="M${TRAIL.map(p => p.join(' ')).join(' L')}" fill="none" stroke="#F0E6D2" stroke-opacity=".35" stroke-width=".9" stroke-dasharray="2 2.4"/>
 <path d="M214 52 L214 42" stroke="#F3EEE4" stroke-width=".9"/><path d="M214 42 L222 45 L214 48 Z" fill="${o.progress >= 1 ? '#E9B85E' : '#E8E1D2'}" opacity=".95"/>
-<g class="hiker" transform="translate(${hiker[0].toFixed(1)} ${hiker[1].toFixed(1)})"><circle r="6" fill="url(#glo)"/><circle r="1.9" fill="#FFE6B0"/></g>
+${window.Avatar ? (o.cheer ? '' : `<g class="hiker-me">${Avatar.place(hiker[0], hiker[1] + 1, 24, 'stand')}</g>`) : `<g class="hiker" transform="translate(${hiker[0].toFixed(1)} ${hiker[1].toFixed(1)})"><circle r="6" fill="url(#glo)"/><circle r="1.9" fill="#FFE6B0"/></g>`}
 <path d="M0 186 C40 178 80 184 120 180 C170 176 210 186 260 182 C310 178 360 186 400 180 L400 200 L0 200 Z" fill="#26364A"/>
 ${has('rein') ? `<g class="${freshCls('rein')}">${U.rein()}</g>` : ''}
 <g class="ridge">${ridge.join('')}</g>
@@ -166,6 +166,7 @@ ${has('benk') ? `<g class="${freshCls('benk')}">${U.benk()}</g>` : ''}
   ${stonesSvg}
   ${o.drop ? `<g class="sparks" transform="translate(${(vs[o.stones - 1] || vs[0]).dx} ${(vs[o.stones - 1] || vs[0]).cy})">${[0, 1, 2, 3, 4, 5, 6].map(i => `<circle r="${1 + (i % 3) * 0.4}" cx="${(i - 3) * 4}" cy="0" fill="#F5CF7E" style="--dy:-${30 + (i * 7) % 26}px;animation-delay:${0.55 + i * 0.07}s"/>`).join('')}</g>` : ''}
 </g>
+${o.cheer && window.Avatar ? `<g class="cheer-me">${Avatar.place(186, 241, 46, 'cheer')}</g>` : ''}
 </svg>`;
   }
 

@@ -123,7 +123,7 @@
         <p class="faint" style="font-size:.84rem;margin-top:6px">${!d.items.length ? 'Legg til øvelser selv, eller la appen lage et balansert forslag du kan justere.' : missing.length ? 'Ikke dekket: ' + missing.map(g => DATA.GROUPS[g].toLowerCase()).join(', ') + '.' : 'Alle muskelgruppene er dekket.'}</p>
         <div class="flex space mt2"><span class="eyebrow">Øvelser</span><span class="faint" style="font-size:.86rem;font-weight:600">${d.items.length ? d.items.length + ' øvelser · ca. ' + est + ' min' : ''}</span></div>
         <div class="pe-list">${d.items.map((it, i) => rowHtml(it, i, i === open)).join('') || '<p class="empty">Ingen øvelser ennå.</p>'}</div>
-        <div class="btn-row"><button class="btn soft" data-x="add">${ic('plus')} Legg til</button><button class="btn soft" data-x="draft">${ic('sparkle')} ${d.items.length ? 'Nytt forslag' : 'Lag forslag'}</button></div>
+        <div class="btn-row"><button class="btn soft" data-x="add">${ic('plus')} Legg til</button><button class="btn soft" data-x="draft">${ic('shuffle')} ${d.items.length ? 'Nytt forslag' : 'Lag forslag'}</button></div>
         ${builtin ? `<button class="btn ghost block mt" data-x="reset">Tilbakestill til originalen</button>` : ''}
         ${!isNew ? `<button class="btn ghost block mt" data-x="del">${ic('trash')} ${builtin ? 'Skjul programmet' : 'Slett programmet'}</button>` : ''}
         <div class="pk-foot"><button class="btn glo block" data-x="save" ${d.items.length ? '' : 'disabled'}>${isNew ? 'Lagre programmet' : 'Lagre endringene'}</button></div>`);
@@ -193,7 +193,7 @@
   const f1 = n => UI.nf1(n);
   function sessionRow(s) {
     const T = DATA.RUN_TYPES[s.type];
-    return `<div class="ses-row"><button class="ses-main" data-a="runSes" data-id="${s.id}"><span class="kind-badge ${T.hard ? 'lop-hard' : 'lop'}">${ic(T.icon)}</span><span class="grow"><span class="t">${esc(s.name)}</span><span class="s">${esc(E.sessionSummary(s))} · ca. ${Math.round(E.sessionEst(s))} min</span></span></button>
+    return `<div class="ses-row"><button class="ses-main" data-a="runSes" data-id="${s.id}">${ic(T.icon, 'lead-ic' + (T.hard ? ' hard' : ''))}<span class="grow"><span class="t">${esc(s.name)}</span><span class="s">${esc(E.sessionSummary(s))} · ca. ${Math.round(E.sessionEst(s))} min</span></span></button>
       <button class="icon-btn play" data-a="runStart" data-id="${s.id}" aria-label="Start ${esc(s.name)}">${ic('play')}</button></div>`;
   }
   App.sessionRow = sessionRow;

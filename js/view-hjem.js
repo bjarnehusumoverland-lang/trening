@@ -20,21 +20,21 @@
     const rl = H.routineLog[t] || [];
     const cleanRow = it => `<button class="li tap ${it.done ? 'done' : ''}" data-a="clean" data-key="${it.key}" style="width:100%;text-align:left"><span class="ck ${it.done ? 'on' : ''}">${ic('check')}</span><span class="grow"><span class="t" style="display:block">${esc(it.name)}</span><span class="s">${esc(it.room.name)} · ${it.min} min${it.day != null ? ' · fast dag' : ''}</span></span></button>`;
     const counts = {}; H.rooms.forEach(r => counts[r.type] = (counts[r.type] || 0) + 1);
-    return `<header class="top"><div><div class="eyebrow">Hjem · uke ${D.weekNo(t)}</div><h1 class="display">Husplanen</h1></div><button class="avatar" data-a="houseSetup" aria-label="Min bolig">${ic('house')}</button></header>
+    return `<header class="top"><div><div class="eyebrow">Uke ${D.weekNo(t)}</div><h1 class="display">Husplanen</h1></div><button class="avatar" data-a="houseSetup" aria-label="Min bolig">${ic('house')}</button></header>
       <section class="card"><div class="flex"><div style="position:relative">${UI.ring(f, 74, 8, 'mose-ring')}<div style="position:absolute;inset:0;display:grid;place-items:center;font-weight:700" class="num">${Math.round(f * 100)}%</div></div>
-        <div class="grow"><div class="eyebrow">Denne uka</div><div style="font-family:var(--display);font-size:1.2rem;line-height:1.3;margin-top:2px">${doneClean + doneExtra} av ${planned + 7} oppgaver</div><div class="faint" style="font-size:.86rem">Litt hver dag, så slipper du storrengjøring i helgene.</div></div></div></section>
+        <div class="grow"><div class="eyebrow">Denne uka</div><div style="font-family:var(--display);font-size:1.25rem;line-height:1.3;margin-top:2px">${doneClean + doneExtra} av ${planned + 7} oppgaver gjort</div></div></div></section>
 
       <div class="section-h"><h2>Dagens ekstraoppgave</h2></div>
       ${(() => { const today = ex[dw]; const n = E.extrasDone(); const next = [7, 14, 28, 56].find(x => x > n); return `<section class="card extra ${today.done ? 'done' : ''}">
         <div class="flex space"><span class="eyebrow">Ca. 10 minutter · +${DATA.HM.extra} hm</span>${today.done ? `<span class="pill mose">${ic('check')} Gjort</span>` : ''}</div>
         <h3>${esc(today.n)}</h3>
-        <div class="progress-mini mt"><div class="bar"><i style="width:${next ? n / next * 100 : 100}%"></i></div><span>${n} gjort totalt${next ? ' · neste merke ved ' + next : ''}</span></div>
+        <p class="faint" style="font-size:.86rem">${n} gjort totalt${next ? ' · neste merke ved ' + next : ''}</p>
         <div class="btn-row">${today.done ? `<button class="btn ghost small" data-a="houseExtra">Angre</button>` : `<button class="btn mose" data-a="houseExtra">${ic('check')} Gjort</button><button class="btn soft" data-a="extraSwap">${ic('swap')} Bytt</button>`}</div>
-        ${today.done ? '' : `<button class="ig-hint" data-a="igang" data-kind="extra">${ic('sparkle')}<span>Står det stille? <b>Hjelp meg i gang</b></span></button>`}</section>
-        <section class="card card-tight"><div class="eyebrow" style="margin:2px 0 4px">Ukas ekstraoppgaver</div><div class="list">${ex.map((x, i) => `<div class="li ${x.done ? 'done' : ''}" style="min-height:46px;padding:8px 2px"><span class="pill ${i === dw ? 'mose' : ''}" style="min-width:34px;justify-content:center">${D.DAYS_S[i]}</span><span class="grow t" style="font-weight:${i === dw ? 600 : 500};font-size:.94rem">${esc(x.n)}</span>${x.done ? `<span style="color:var(--mose)">${ic('check')}</span>` : ''}</div>`).join('')}</div></section>`; })()}
+        ${today.done ? '' : `<button class="ig-hint" data-a="igang" data-kind="extra">Står det stille? <b>Hjelp meg i gang</b></button>`}</section>
+        <section class="card card-tight"><div class="list"><div class="sub-lbl">Hele uka</div>${ex.map((x, i) => `<div class="li ${x.done ? 'done' : ''}" style="min-height:44px;padding:8px 2px;${i < dw && !x.done ? 'opacity:.55' : ''}"><span class="faint" style="width:24px;font-size:.84rem;font-weight:600;${i === dw ? 'color:var(--blekk)' : ''}">${D.DAYS_S[i]}</span><span class="grow t" style="font-weight:${i === dw ? 600 : 400};font-size:.94rem">${esc(x.n)}</span>${x.done ? `<span style="color:var(--mose)">${ic('check')}</span>` : ''}</div>`).join('')}</div></section>`; })()}
 
       <div class="section-h"><h2>Daglige rutiner</h2><button class="link" data-a="editRoutines">Endre</button></div>
-      <section class="card card-tight"><div class="routines">${H.routines.map(r => { const on = rl.includes(r.id); return `<button class="rt ${on ? 'on' : ''}" data-a="routine" data-id="${r.id}"><span class="ck ${on ? 'on' : ''}">${ic('check')}</span>${esc(r.n)}</button>`; }).join('')}</div></section>
+      <section class="card card-tight"><div class="list">${H.routines.map(r => { const on = rl.includes(r.id); return `<button class="li tap slim ${on ? 'on' : ''}" data-a="routine" data-id="${r.id}" style="width:100%;text-align:left"><span class="ck ${on ? 'on' : ''}">${ic('check')}</span><span class="grow t">${esc(r.n)}</span></button>`; }).join('')}</div></section>
 
       <div class="section-h"><h2>Vaskeplan</h2>${H.setup ? '<button class="link" data-a="houseSetup">Rom og oppgaver</button>' : ''}</div>
       ${days ? days.map((list, i) => {
@@ -47,7 +47,7 @@
         ${later.length ? `<details class="mt"><summary class="link-btn" style="cursor:pointer">Kommer senere (${later.length})</summary><div class="list mt">${later.map(m => `<div class="li"><span class="grow"><span class="t" style="display:block;font-weight:500">${esc(m.n)}</span><span class="s">Om ${m.left} ${m.left === 1 ? 'dag' : 'dager'}</span></span><button class="link-btn" data-a="maintUndo" data-id="${m.id}">Angre</button></div>`).join('')}</div></details>` : ''}</section>
 
       <div class="section-h"><h2>Min bolig</h2><button class="link" data-a="houseSetup">Endre</button></div>
-      <section class="card card-tight">${H.setup ? `<div class="chips">${Object.keys(counts).map(k => `<span class="pill mose">${counts[k]} ${esc(DATA.ROOMS[k].n.toLowerCase())}</span>`).join('')}</div>` : '<p class="faint">Ikke satt opp ennå.</p>'}</section>`;
+      <section class="card card-tight">${H.setup ? `<div class="chips">${Object.keys(counts).map(k => `<span class="pill">${counts[k]} ${esc(DATA.ROOMS[k].n.toLowerCase())}</span>`).join('')}</div>` : '<p class="faint">Ikke satt opp ennå.</p>'}</section>`;
   };
 
   A.maint = el => {

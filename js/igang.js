@@ -97,8 +97,8 @@
       body = `${head(false)}<div class="ig-body">
         <div class="eyebrow">Bare hjelp meg i gang</div><h2 class="ig-title">Hva er det du utsetter?</h2>
         <p class="muted">Velg én ting. Du tar én om gangen, og resten ligger her til du vil.</p>
-        ${ctx.length ? `<div class="lbl ig-lbl">Fra dagen din</div><div class="ig-list">${ctx.map((c, k) => `<button class="ig-opt" data-ctx="${k}"><span class="ig-ic">${ic(c.kind === 'okt' ? 'dumbbell' : 'broom')}</span><span class="grow">${esc(c.n)}</span>${ic('chev')}</button>`).join('')}</div>` : ''}
-        ${mine.length ? `<div class="lbl ig-lbl">Det du har lagt her</div><div class="ig-list">${mine.map(i => `<div class="ig-opt-wrap"><button class="ig-opt" data-item="${i.id}"><span class="ig-ic">${ic('sparkle')}</span><span class="grow">${esc(i.n)}${i.ganger ? `<small>Begynt ${i.ganger} ${i.ganger === 1 ? 'gang' : 'ganger'}</small>` : ''}</span>${ic('chev')}</button><button class="icon-btn" data-rm="${i.id}" aria-label="Fjern ${esc(i.n)}">${ic('x')}</button></div>`).join('')}</div>` : ''}
+        ${ctx.length ? `<div class="lbl ig-lbl">Fra dagen din</div><div class="ig-list">${ctx.map((c, k) => `<button class="ig-opt" data-ctx="${k}"><span class="grow">${esc(c.n)}</span>${ic('chev')}</button>`).join('')}</div>` : ''}
+        ${mine.length ? `<div class="lbl ig-lbl">Det du har lagt her</div><div class="ig-list">${mine.map(i => `<div class="ig-opt-wrap"><button class="ig-opt" data-item="${i.id}"><span class="grow">${esc(i.n)}${i.ganger ? `<small>Begynt ${i.ganger} ${i.ganger === 1 ? 'gang' : 'ganger'}</small>` : ''}</span>${ic('chev')}</button><button class="icon-btn" data-rm="${i.id}" aria-label="Fjern ${esc(i.n)}">${ic('x')}</button></div>`).join('')}</div>` : ''}
         <div class="lbl ig-lbl">Eller noe annet</div>
         <div class="chips">${PRESETS.filter(p => !L.some(i => i.preset === p.id)).map(p => `<button class="chip" data-pre="${p.id}">${ic('plus')} ${esc(p.n)}</button>`).join('')}</div>
         <div class="flex mt"><input class="input" id="igOwn" placeholder="Skriv det selv" enterkeyhint="done"><button class="btn soft" data-ig="own" style="min-height:50px">Legg til</button></div>
@@ -131,7 +131,7 @@
         <div class="grow"></div><button class="btn glo block mt2" data-ig="go">${ic('play')} Begynn nå</button></div>`;
     } else if (st.step === 'timer') {
       body = `<div class="ig-timer"><div class="ig-head"><span></span><span></span><button class="icon-btn" data-ig="close" aria-label="Avbryt">${ic('x')}</button></div>
-        <div class="ig-tmain"><div class="eyebrow" style="color:#F2BD67">Bare dette</div><p class="ig-now">${esc(st.start)}</p>
+        <div class="ig-tmain"><div class="eyebrow" style="color:#AEB5B1">Bare dette</div><p class="ig-now">${esc(st.start)}</p>
         <div class="ig-ring"><div class="ig-glow"></div>${UI.ring(1, 240, 7, 'ig-r')}<div class="ig-time num" id="igTime" role="timer">${st.min}:00</div></div>
         <p class="ig-lyst">Du trenger ikke ha lyst. Du trenger bare å begynne.</p></div>
         <div class="ig-foot"><button class="btn block" data-ig="early">Jeg er i gang</button></div></div>`;
@@ -145,12 +145,12 @@
         ${u ? `<div class="ig-svar" aria-live="polite">${esc(u.svar)}</div>` : ''}
         ${u && !u.ok ? `<div class="lbl ig-lbl">Hva var i veien?</div><div class="chips">${IKKE.map(x => `<button class="chip ${st.ikke === x.id ? 'on' : ''}" data-ik="${x.id}">${esc(x.n)}</button>`).join('')}</div>${st.ikke ? `<div class="ig-svar">${esc(IKKE.find(x => x.id === st.ikke).svar)}</div>` : ''}` : ''}
         <div class="grow"></div>
-        ${u ? (u.ok ? `<button class="btn glo block mt2" data-ig="done">${ic('sparkle')} Videre</button>` : st.ikke === 'mindre' ? `<button class="btn primary block mt2" data-ig="smaller">Gjør starten mindre</button>` : st.ikke ? `<button class="btn primary block mt2" data-ig="close">Ferdig for nå</button>` : '') : ''}</div>`;
+        ${u ? (u.ok ? `<button class="btn glo block mt2" data-ig="done">Videre</button>` : st.ikke === 'mindre' ? `<button class="btn primary block mt2" data-ig="smaller">Gjør starten mindre</button>` : st.ikke ? `<button class="btn primary block mt2" data-ig="close">Ferdig for nå</button>` : '') : ''}</div>`;
     } else if (st.step === 'ferdig') {
       const it = st.item; const t = D.today();
       const extraDone = (S().house.extraLog[t] || {}).done; const cleanDone = it.ref && S().house.cleanLog[it.ref] >= D.weekStart(t);
       body = `${head(false)}<div class="ig-body center">
-        <div class="ig-spark">${ic('sparkle')}</div>
+        <div class="ig-spark">${ic('check')}</div>
         <h2 class="ig-title" style="margin-top:18px">Du kom i gang.</h2>
         <p class="muted">Starten var det tyngste, og den har du gjort. ${it.ganger > 1 ? 'Det er ' + it.ganger + '. gang du kommer i gang med dette.' : ''}</p>
         <div class="cel-hm">+${DATA.HM.igang} hm</div>

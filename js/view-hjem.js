@@ -8,7 +8,13 @@
     return Array.from({ length: 7 }, (_, i) => { const d = D.add(ws, i); const idx = E.extraIndex(d); return { d, i: idx, n: DATA.EXTRA[idx].n, done: !!(H.extraLog[d] && H.extraLog[d].done) }; });
   }
 
+  const subnav = () => { const n = Shop.open().length; return `<div class="subnav"><div class="seg big">${[['plan', 'Husplanen'], ['shop', 'Handleliste']].map(([k, nm]) => `<button class="${App.sub.hjem === k ? 'on' : ''}" data-a="go" data-tab="hjem" data-sub="${k}">${nm}${k === 'shop' ? `<span class="count num">${n || ''}</span>` : ''}</button>`).join('')}</div></div>`; };
+
   Views.hjem = () => {
+    if (App.sub.hjem === 'shop') {
+      return `<header class="top"><div><h1 class="display">Handleliste</h1></div><button class="avatar" data-a="shopShare" aria-label="Del lista">${ic('upload')}</button></header>
+        ${subnav()}${Shop.view()}`;
+    }
     const s = S(); const H = s.house; const t = D.today(); const dw = D.dow(t);
     const days = E.weekPlan();
     const ex = weekExtras();
@@ -18,16 +24,17 @@
     const rl = H.routineLog[t] || [];
     const cleanRow = it => `<button class="li tap ${it.done ? 'done' : ''}" data-a="clean" data-key="${it.key}" style="width:100%;text-align:left"><span class="ck ${it.done ? 'on' : ''}">${ic('check')}</span><span class="grow"><span class="t" style="display:block">${esc(it.name)}</span><span class="s">${esc(it.room.name)} · ${it.min} min${it.day != null ? ' · fast dag' : ''}</span></span></button>`;
     const counts = {}; H.rooms.forEach(r => counts[r.type] = (counts[r.type] || 0) + 1);
-    const dueRow = m => `<div class="li"><span class="grow"><span class="t" style="display:block">${esc(m.n)}</span><span class="s">${m.last ? 'Sist ' + D.rel(m.last) : 'Ikke registrert ennå'} · hver ${m.d >= 180 ? 'sjette måned' : m.d >= 90 ? 'tredje måned' : m.d >= 28 ? 'måned' : 'uke'}</span></span><button class="btn soft small" data-a="maint" data-id="${m.id}">Gjort</button></div>`;
+    const dueRow = m => `<div class="li"><span class="grow"><span class="t" style="display:block">${esc(m.n)}</span><span class="s">${m.last ? 'Sist ' + D.rel(m.last) : 'Ikke registrert ennå'} · hver ${m.d >= 180 ? 'sjette måned' : m.d >= 90 ? 'tredje måned' : m.d >= 28 ? 'måned' : 'uke'}</span></span><button class="icon-btn sm" data-a="tips" data-kind="maint" data-key="${m.id}" aria-label="Tips og utstyr: ${esc(m.n)}">${ic('info')}</button><button class="btn soft small" data-a="maint" data-id="${m.id}">Gjort</button></div>`;
     const laterRow = m => `<div class="li"><span class="grow"><span class="t" style="display:block;font-weight:500">${esc(m.n)}</span><span class="s">Om ${m.left} ${m.left === 1 ? 'dag' : 'dager'}</span></span><button class="link-btn" data-a="maintUndo" data-id="${m.id}">Angre</button></div>`;
     return `<header class="top"><div><div class="eyebrow">Uke ${D.weekNo(t)}</div><h1 class="display">Husplanen</h1></div><button class="avatar" data-a="houseSetup" aria-label="Min bolig">${ic('house')}</button></header>
+      ${subnav()}
       <section class="card"><div class="flex"><div style="position:relative">${UI.ring(doneExtra / 7, 74, 8, 'mose-ring')}<div style="position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-size:1.15rem" class="num">${doneExtra}</div></div>
         <div class="grow"><div class="eyebrow">Denne uka</div><div style="font-family:var(--display);font-size:1.25rem;line-height:1.3;margin-top:2px">${doneExtra === 0 ? 'Ingen små ting ennå' : doneExtra === 1 ? 'Én liten ting gjort' : doneExtra + ' små ting gjort'}</div><div class="faint" style="font-size:.86rem">${doneClean ? 'Pluss ' + doneClean + ' fra vaskelista som bonus.' : 'Én liten ting om dagen holder. Resten er bonus.'}</div></div></div></section>
 
       <div class="section-h"><h2>I dag</h2></div>
       ${App.smallThing({ home: true })}
       ${(() => { return `
-        <section class="card card-tight"><div class="list"><div class="sub-lbl">Hele uka</div>${ex.map((x, i) => `<div class="li ${x.done ? 'done' : ''}" style="min-height:44px;padding:8px 2px;${i < dw && !x.done ? 'opacity:.55' : ''}"><span class="faint" style="width:24px;font-size:.84rem;font-weight:600;${i === dw ? 'color:var(--blekk)' : ''}">${D.DAYS_S[i]}</span><span class="grow t" style="font-weight:${i === dw ? 600 : 400};font-size:.94rem">${esc(x.n)}</span>${x.done ? `<span style="color:var(--mose)">${ic('check')}</span>` : ''}</div>`).join('')}</div></section>`; })()}
+        <section class="card card-tight"><div class="list"><div class="sub-lbl">Hele uka</div>${ex.map((x, i) => `<button class="li tap ${x.done ? 'done' : ''}" data-a="tips" data-kind="extra" data-key="${x.i}" style="width:100%;text-align:left;min-height:44px;padding:8px 2px;${i < dw && !x.done ? 'opacity:.55' : ''}"><span class="faint" style="width:24px;font-size:.84rem;font-weight:600;${i === dw ? 'color:var(--blekk)' : ''}">${D.DAYS_S[i]}</span><span class="grow t" style="font-weight:${i === dw ? 600 : 400};font-size:.94rem">${esc(x.n)}</span>${x.done ? `<span style="color:var(--mose)">${ic('check')}</span>` : `<span class="faint">${ic('info')}</span>`}</button>`).join('')}</div></section>`; })()}
 
       <div class="section-h"><h2>Daglige rutiner</h2><button class="link" data-a="editRoutines">Endre</button></div>
       <section class="card card-tight"><div class="list">${H.routines.map(r => { const on = rl.includes(r.id); return `<button class="li tap slim ${on ? 'on' : ''}" data-a="routine" data-id="${r.id}" style="width:100%;text-align:left"><span class="ck ${on ? 'on' : ''}">${ic('check')}</span><span class="grow t">${esc(r.n)}</span></button>`; }).join('')}</div></section>
@@ -36,7 +43,7 @@
       ${days ? (() => {
         const q = E.houseQueue(); const done = E.houseDoneWeek();
         const tag = it => it.day != null ? ' · fast ' + D.DAYS[it.day] : '';
-        const row = it => `<button class="li tap ${it.done ? 'done' : ''}" data-a="clean" data-key="${it.key}" style="width:100%;text-align:left"><span class="ck ${it.done ? 'on' : ''}">${ic('check')}</span><span class="grow"><span class="t" style="display:block">${esc(it.name)}</span><span class="s">${esc(it.room.name)} · ${it.min} min${tag(it)}</span></span></button>`;
+        const row = it => `<div class="li shop-row ${it.done ? 'done' : ''}"><button class="shop-main" data-a="clean" data-key="${it.key}"><span class="ck ${it.done ? 'on' : ''}">${ic('check')}</span><span class="grow"><span class="t">${esc(it.name)}</span><span class="s">${esc(it.room.name)} · ${it.min} min${tag(it)}</span></span></button><button class="icon-btn sm" data-a="tips" data-kind="clean" data-key="${it.task}" data-sub="${esc(it.room.name)} · ca. ${it.min} min" aria-label="Tips og utstyr: ${esc(it.name)}">${ic('info')}</button></div>`;
         return `<p class="muted" style="font-size:.9rem;margin:-2px 4px 10px">Ingen frist per dag. Ta én når det passer, eller som bonus etter dagens lille ting.</p>
           <section class="card card-tight">${q.length ? `<div class="list">${q.slice(0, 4).map(row).join('')}</div>` : '<p class="empty">Alt på lista er gjort denne uka.</p>'}
           ${q.length > 4 ? `<details class="more"><summary class="tune-btn">Vis resten av lista ${ic('down')}</summary><div class="list">${q.slice(4).map(row).join('')}</div></details>` : ''}

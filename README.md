@@ -14,12 +14,15 @@ Alt du gjør, gir **høydemeter**. Høydemeterne tar deg opp en rute med 19 nors
 | **Løpeprogram** | Du velger et ferdig løpeprogram eller lager ditt eget med intervaller, terskel, rolig tur, langtur og gå/løp, på mølle eller ute. Appen foreslår neste økt i rotasjon, unngår to harde økter på rad og velger mølle eller ute etter hvor du er. Hver økttype øker på sin måte: fart, drag, lengde eller trinn. |
 | **Progresjon** | Neste mål for vekt og repetisjoner regnes ut fra forrige gang. Klarte du alt, går det et hakk opp: 2,5 kg på stang, manualsteget ditt på manualer, og én repetisjon på kroppsvekt. |
 | **Avataren din** | Du lager din egen avatar (frisyre, hårfarge, hud, treningstøy, sko, hodeplagg, briller og skjegg). Den utfører alle øvelsene, går opp stien i fjellheimen, jubler ved varden etter økta og står på hver topp du når. |
+| **Mellom møter** | Pauser på 2, 5 eller 10 minutter med kroppsvekt, stående, ved pulten eller på stol, og uten svette. Forslaget bruker belastningen fra denne og forrige uke: det som er trent i dag eller i går, får bare bevegelighet, det dagens økt skal ta, spares helst, og det som har hvilt lengst, får jobbe. En stille timer med bare vibrasjon viser avataren i hver øvelse. Pausene teller litt med i belastningen, gir +10 hm og merket «Pausemester». På hverdager i arbeidstida vises et lite kort på I dag, som kan slås av. |
 | **Aktiv økt** | Avataren din viser hver øvelse. Du krysser av sett med ett trykk, og pausetiden starter av seg selv. Du kan bytte øvelse, og personlige rekorder oppdages automatisk. |
 | **Løping** | En intervallklokke med 4 × 4 som standard, nedtelling, lyd, vibrasjon og skjermlås. Farten øker med 0,2 km/t når du klarer alle dragene. Du får også rolig tur, tempokalkulator og en graf over fart. |
 | **Belønning** | Høydemeter, 19 topper og 19 ting å bygge, ukevarder, stjernebilder, 22 merker og feiringer når du når noe. |
 | **Bare hjelp meg i gang** | Etter mønster fra Stein for stein. Du velger det du utsetter, og dagens økt og husoppgave ligger klare. Så gjør du starten mye mindre, legger merke til det du kjenner og avtaler 2, 5 eller 10 minutter. Etterpå ser du hva som faktisk skjedde. Appen husker starten og følelsen til neste gang, og du får +10 hm når du kommer i gang. |
 | **Vaner og gode valg** | Egen fane under Fremgang. Dagens vaner med prikker for de siste sju dagene og rekker, og gode valg (droppet snacks, ingen sen kveldsmat, vann i stedet for brus) som tenner stjerner i månedens stjernebilde. Du kan legge til dine egne. |
 | **Husplanen** | Én liten ting hjemme om dagen (fra en rotasjon på åtte uker). Når den er gjort, kan du ta én til som bonus fra vaskelista, én om gangen, uten at appen viser hvor mange som gjenstår. Du oppgir rommene du har (12 romtyper), og appen lager en vaskeliste for uka uten frist per dag, med valgfri fast dag per oppgave. Daglige rutiner og vedlikehold ligger også her. Planen forutsetter ingen vaskehjelp. |
+| **Tips og utstyr** | Alle 79 husoppgavene har korte steg, ett tips som sparer tid og en liste over utstyret du trenger. Utstyr du mangler, legger du på handlelista med ett trykk, og du kan merke det du allerede har. |
+| **Handleliste** | Egen fane i Hjem. Du skriver inn varer fortløpende, får forslag fra det du ofte kjøper og kan dele lista. Når du krysser av utstyr fra tipsene som kjøpt, husker appen at du har det. |
 | **Vekt** | Registrering med to trykk, en graf med snitt for sju dager, valgfri målvekt og trend per uke. |
 | **Statistikk** | Økter per uke, muskelbalanse, rekorder og vaner. |
 
@@ -62,6 +65,9 @@ js/app.js             navigasjon, belønninger, feiringer, felles ark
 js/view-*.js          fanene I dag, Trening, Hjem og Fremgang
 js/editors.js         øvelsesbibliotek, programbygger og løpeprogram
 js/igang.js           «Bare hjelp meg i gang»
+js/handle.js          handlelista og tipsarket
+js/mikro.js           mellom møter: øvelser, forslag og stille timer
+js/data-tips.js       tips og utstyr til husoppgavene
 js/player.js          aktiv økt og intervallklokke
 js/onb.js             velkomst
 sw.js                 frakoblet bruk

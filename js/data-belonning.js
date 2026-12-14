@@ -3,7 +3,7 @@
   // Høydemeter (hm) for hver handling
   const HM = {
     workout: 50, longBonus: 15, pr: 10, choice: 10, habit: 5, allHabits: 10,
-    extra: 20, routine: 2, clean: 8, maint: 15, weight: 3, weekVarde: 100, start: 50, igang: 10,
+    extra: 20, routine: 2, clean: 8, maint: 15, weight: 3, weekVarde: 100, start: 50, igang: 10, mikro: 10,
   };
 
   // Ruta: hver topp krever sin egen høyde i høydemeter. Når du når toppen, bygger du noe nytt.
@@ -84,6 +84,7 @@
     { id: 'hus56', n: 'Ordensmester', d: 'Fullfør 56 ekstraoppgaver', g: 'home' },
     { id: 'igang', n: 'Kom i gang', d: 'Begynn på noe med «Bare hjelp meg i gang»', g: 'play' },
     { id: 'igang10', n: 'Gnistmaker', d: 'Kom i gang ti ganger', g: 'flame' },
+    { id: 'mikro10', n: 'Pausemester', d: 'Ta ti pauser med bevegelse mellom møter', g: 'clock' },
     { id: 'vekt10', n: 'Holder oversikten', d: 'Registrer vekta ti ganger', g: 'scale' },
     { id: 'topp5', n: 'Fem topper', d: 'Bestig fem topper', g: 'peak' },
     { id: 'galdho', n: 'Galdhøpiggen', d: 'Nå Norges høyeste topp', g: 'peak' },

@@ -57,7 +57,7 @@
       const fa = spec && spec.ft != null ? spec.ft : sa + 90;
       return add(leg[1], dir(fa), L.foot);
     };
-    return { hip, sh, neck, head, a1, a2, l1, l2, f1: foot(l1, p.l1), f2: foot(l2, l2spec), t: p.t };
+    return { hip, sh, neck, head, a1, a2, l1, l2, f1: foot(l1, p.l1), f2: foot(l2, l2spec), t: p.t, hd };
   }
 
   // Forfra: symmetriske armer/bein. a1/l1 beskriver høyre side (sett fra oss), speiles til venstre.
@@ -163,21 +163,68 @@
     });
   }
 
+  // Lagene tegnes bakfra og fram: bortre arm og bein, kropp, hode, nære bein og arm, utstyr.
   function makeLayer(svg, ghost) {
     const g = el('g', { class: ghost ? 'fig-ghost' : 'fig-live' }, svg);
+    const p = cls => el('path', { class: cls }, g);
     const o = {
       g,
-      far: el('path', { class: 'fig-far' }, g),
-      farLeg: el('path', { class: 'fig-far' }, g),
-      cable: el('path', { class: 'fig-cable' }, g),
-      torso: el('path', { class: 'fig-torso' }, g),
-      neck: el('path', { class: 'fig-neck' }, g),
+      farArm: p('fig-limb'), farSleeve: p('fig-cloth'),
+      farLeg: p('fig-limb'), farPants: p('fig-cloth'), farShoe: p('fig-shoe'),
+      cable: p('fig-cable'),
+      torso: p('fig-torso'), waist: p('fig-waist'),
+      neck: p('fig-neck'),
       head: el('circle', { r: L.head, class: 'fig-head' }, g),
-      leg: el('path', { class: 'fig-near' }, g),
-      arm: el('path', { class: 'fig-near' }, g),
+      hd: el('g', { class: 'fig-hd' }, g),
+      leg: p('fig-limb'), pants: p('fig-cloth'), shoe: p('fig-shoe'),
+      arm: p('fig-limb'), sleeve: p('fig-cloth'),
       eq: el('g', { class: 'fig-eq' }, g),
     };
+    o.pool = Array.from({ length: 7 }, () => el('path', {}, o.hd));
     return o;
+  }
+
+  // Fargene fra avataren. Settes bare på nytt når avataren eller retningen endrer seg.
+  function paint(layer, front) {
+    const A = window.Avatar; if (!A) return;
+    if (layer.ver === A.ver && layer.front === front) return;
+    layer.ver = A.ver; layer.front = front;
+    const c = A.pal();
+    const far = front ? { skin: c.skin, top: c.top, bot: c.bot, shoe: c.shoe } : { skin: c.skinS, top: c.topS, bot: c.botS, shoe: c.shoeS };
+    const st = (e, col) => { e.style.stroke = col; };
+    st(layer.arm, c.skin); st(layer.sleeve, c.top); st(layer.leg, c.skin); st(layer.pants, c.bot); st(layer.shoe, c.shoe);
+    st(layer.farArm, far.skin); st(layer.farSleeve, far.top); st(layer.farLeg, far.skin); st(layer.farPants, far.bot); st(layer.farShoe, far.shoe);
+    st(layer.torso, c.top); st(layer.waist, c.bot); st(layer.neck, c.skin);
+    layer.torso.style.fill = front ? c.top : 'none'; layer.waist.style.fill = front ? c.bot : 'none';
+    layer.torso.setAttribute('class', front ? 'fig-torso-front' : 'fig-torso');
+    layer.waist.setAttribute('class', front ? 'fig-torso-front' : 'fig-waist');
+    layer.head.style.fill = c.skin;
+    [layer.farArm, layer.farLeg].forEach(e => e.classList.toggle('far', !front));
+  }
+
+  const at = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  // Ermet og buksebeinet som stykker av armen og beinet.
+  function sleeve(ch, root, limb) {
+    if (ch.topStyle === 'singlet') return '';
+    if (ch.topStyle === 'lang') return P([root, limb[0], at(limb[0], limb[1], .82)]);
+    return P([root, at(root, limb[0], .55)]);
+  }
+  function pants(ch, root, limb) {
+    if (ch.botStyle === 'tights') return P([root, limb[0], at(limb[0], limb[1], .9)]);
+    return P([root, at(root, limb[0], .72)]);
+  }
+
+  function drawHead(layer, s, ch) {
+    const A = window.Avatar;
+    const items = A ? A.headItems(ch, A.pal(ch), A.frame(s.head, L.head, s.hd, s.front), L.head, s.front) : [];
+    layer.pool.forEach((e, i) => {
+      const it = items[i];
+      if (!it) { if (e.getAttribute('d')) e.setAttribute('d', ''); return; }
+      e.setAttribute('d', it.d);
+      e.setAttribute('fill', it.fill || 'none');
+      if (it.stroke) { e.setAttribute('stroke', it.stroke); e.setAttribute('stroke-width', it.sw.toFixed(2)); e.setAttribute('stroke-linecap', 'round'); } else e.removeAttribute('stroke');
+      if (it.rule) e.setAttribute('fill-rule', it.rule); else e.removeAttribute('fill-rule');
+    });
   }
 
   function drawEquip(layer, fig, s) {
@@ -221,25 +268,28 @@
 
   function render(layer, fig, pose) {
     const s = solve(pose);
+    const ch = window.Avatar ? Avatar.get() : { topStyle: 'tskjorte', botStyle: 'shorts' };
+    paint(layer, !!s.front);
     if (s.front) {
-      layer.far.setAttribute('d', '');
-      layer.farLeg.setAttribute('d', P([s.hL, s.lL[0], s.lL[1], s.fL]));
-      layer.farLeg.setAttribute('class', 'fig-near');
+      layer.farArm.setAttribute('d', P([s.shL, s.aL[0], s.aL[1]])); layer.farSleeve.setAttribute('d', sleeve(ch, s.shL, s.aL));
+      layer.farLeg.setAttribute('d', P([s.hL, s.lL[0], s.lL[1]])); layer.farPants.setAttribute('d', pants(ch, s.hL, s.lL)); layer.farShoe.setAttribute('d', P([at(s.fL, s.lL[1], 1.15), s.fL]));
       layer.torso.setAttribute('d', `M${s.hR[0]} ${s.hR[1]} L${s.hL[0]} ${s.hL[1]} L${s.shL[0]} ${s.shL[1]} L${s.shR[0]} ${s.shR[1]} Z`);
-      layer.torso.setAttribute('class', 'fig-torso-front');
+      const wl = at(s.hL, s.shL, .2), wr = at(s.hR, s.shR, .2);
+      layer.waist.setAttribute('d', `M${s.hR[0]} ${s.hR[1]} L${s.hL[0]} ${s.hL[1]} L${wl[0]} ${wl[1]} L${wr[0]} ${wr[1]} Z`);
       layer.neck.setAttribute('d', P([s.shC, s.neck]));
-      layer.head.setAttribute('cx', s.head[0]); layer.head.setAttribute('cy', s.head[1]);
-      layer.leg.setAttribute('d', P([s.hR, s.lR[0], s.lR[1], s.fR]));
-      layer.arm.setAttribute('d', P([s.shR, s.aR[0], s.aR[1]]) + ' ' + P([s.shL, s.aL[0], s.aL[1]]));
+      layer.leg.setAttribute('d', P([s.hR, s.lR[0], s.lR[1]])); layer.pants.setAttribute('d', pants(ch, s.hR, s.lR)); layer.shoe.setAttribute('d', P([at(s.fR, s.lR[1], 1.15), s.fR]));
+      layer.arm.setAttribute('d', P([s.shR, s.aR[0], s.aR[1]])); layer.sleeve.setAttribute('d', sleeve(ch, s.shR, s.aR));
     } else {
-      layer.far.setAttribute('d', P([s.sh, s.a2[0], s.a2[1]]));
-      layer.farLeg.setAttribute('d', P([s.hip, s.l2[0], s.l2[1], s.f2]));
+      layer.farArm.setAttribute('d', P([s.sh, s.a2[0], s.a2[1]])); layer.farSleeve.setAttribute('d', sleeve(ch, s.sh, s.a2));
+      layer.farLeg.setAttribute('d', P([s.hip, s.l2[0], s.l2[1]])); layer.farPants.setAttribute('d', pants(ch, s.hip, s.l2)); layer.farShoe.setAttribute('d', P([at(s.f2, s.l2[1], 1.2), s.f2]));
       layer.torso.setAttribute('d', P([s.hip, s.sh]));
+      layer.waist.setAttribute('d', P([s.hip, at(s.hip, s.sh, .2)]));
       layer.neck.setAttribute('d', P([s.sh, s.neck]));
-      layer.head.setAttribute('cx', s.head[0]); layer.head.setAttribute('cy', s.head[1]);
-      layer.leg.setAttribute('d', P([s.hip, s.l1[0], s.l1[1], s.f1]));
-      layer.arm.setAttribute('d', P([s.sh, s.a1[0], s.a1[1]]));
+      layer.leg.setAttribute('d', P([s.hip, s.l1[0], s.l1[1]])); layer.pants.setAttribute('d', pants(ch, s.hip, s.l1)); layer.shoe.setAttribute('d', P([at(s.f1, s.l1[1], 1.2), s.f1]));
+      layer.arm.setAttribute('d', P([s.sh, s.a1[0], s.a1[1]])); layer.sleeve.setAttribute('d', sleeve(ch, s.sh, s.a1));
     }
+    layer.head.setAttribute('cx', s.head[0]); layer.head.setAttribute('cy', s.head[1]);
+    drawHead(layer, s, ch);
     drawEquip(layer, fig, s);
   }
 

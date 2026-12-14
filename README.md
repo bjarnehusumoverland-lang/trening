@@ -13,7 +13,8 @@ Alt du gjør, gir **høydemeter**. Høydemeterne tar deg opp en rute med 19 nors
 | **Egne programmer** | Du bygger egne styrkeprogrammer fra et bibliotek på 70 øvelser, med søk og filter på utstyr (kroppsvekt, manualer og benk, senter) og muskelgruppe. Du kan også la appen lage et balansert utkast. Programmene kan inngå i rotasjonen i dagens forslag. Dag 1 og Dag 2 kan endres, kopieres og tilbakestilles. |
 | **Løpeprogram** | Du velger et ferdig løpeprogram eller lager ditt eget med intervaller, terskel, rolig tur, langtur og gå/løp, på mølle eller ute. Appen foreslår neste økt i rotasjon, unngår to harde økter på rad og velger mølle eller ute etter hvor du er. Hver økttype øker på sin måte: fart, drag, lengde eller trinn. |
 | **Progresjon** | Neste mål for vekt og repetisjoner regnes ut fra forrige gang. Klarte du alt, går det et hakk opp: 2,5 kg på stang, manualsteget ditt på manualer, og én repetisjon på kroppsvekt. |
-| **Aktiv økt** | En animert figur viser hver øvelse. Du krysser av sett med ett trykk, og pausetiden starter av seg selv. Du kan bytte øvelse, og personlige rekorder oppdages automatisk. |
+| **Avataren din** | Du lager din egen avatar (frisyre, hårfarge, hud, treningstøy, sko, hodeplagg, briller og skjegg). Den utfører alle øvelsene, går opp stien i fjellheimen, jubler ved varden etter økta og står på hver topp du når. |
+| **Aktiv økt** | Avataren din viser hver øvelse. Du krysser av sett med ett trykk, og pausetiden starter av seg selv. Du kan bytte øvelse, og personlige rekorder oppdages automatisk. |
 | **Løping** | En intervallklokke med 4 × 4 som standard, nedtelling, lyd, vibrasjon og skjermlås. Farten øker med 0,2 km/t når du klarer alle dragene. Du får også rolig tur, tempokalkulator og en graf over fart. |
 | **Belønning** | Høydemeter, 19 topper og 19 ting å bygge, ukevarder, stjernebilder, 22 merker og feiringer når du når noe. |
 | **Bare hjelp meg i gang** | Etter mønster fra Stein for stein. Du velger det du utsetter, og dagens økt og husoppgave ligger klare. Så gjør du starten mye mindre, legger merke til det du kjenner og avtaler 2, 5 eller 10 minutter. Etterpå ser du hva som faktisk skjedde. Appen husker starten og følelsen til neste gang, og du får +10 hm når du kommer i gang. |
@@ -51,6 +52,7 @@ js/data-ovelser.js    øvelser med figurstillinger, Dag 1 og Dag 2
 js/data-hjem.js       romtyper, vaskeoppgaver, 56 ekstraoppgaver, rutiner, vedlikehold
 js/data-belonning.js  høydemeter, topper, fjellheimen, stjernebilder, merker
 js/data-lop.js        løpetyper, trinnene i gå/løp og ferdige løpeprogrammer
+js/avatar.js          avataren: valg, tegning av hode og klær, og avatarbyggeren
 js/figure.js          animerte øvelsesfigurer (skjelett med invers kinematikk)
 js/scene.js           fjellheimen som lagdelt SVG
 js/store.js           lagring og datoer

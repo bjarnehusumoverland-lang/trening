@@ -16,27 +16,29 @@
 
   function okt() {
     const o = App.sugOpts(); const sug = App.suggestion();
-    const group = (lbl, k, list) => `<div><div class="lbl">${lbl}</div><div class="chips">${list.map(([v, n, i]) => `<button class="chip ${o[k] === v ? 'on' : ''}" data-a="sugOpt" data-k="${k}" data-v="${v}">${i ? ic(i) : ''}${n}</button>`).join('')}</div></div>`;
+    const seg = (lbl, k, list) => `<div><div class="lbl">${lbl}</div><div class="seg">${list.map(([v, n]) => `<button class="${o[k] === v ? 'on' : ''}" data-a="sugOpt" data-k="${k}" data-v="${v}">${n}</button>`).join('')}</div></div>`;
     const progs = E.programs();
-    const lastOf = id => { const w = E.sorted().filter(x => x.src === id).pop(); return w ? D.rel(w.d) : 'aldri'; };
+    const lastOf = id => { const w = E.sorted().filter(x => x.src === id).pop(); return w ? 'sist ' + D.rel(w.d) : 'ikke gjort ennå'; };
     const isRun = sug.kind === 'lop';
-    return `<section class="card"><div class="eyebrow">Hva skal jeg trene i dag?</div>
-      <div class="wiz mt">
-        ${group('Varighet', 'len', [['kort', 'Kort · 15–25 min', 'clock'], ['lang', 'Lang · 40–60 min', 'clock']])}
-        ${group('Sted', 'place', [['home', 'Hjemme', 'house'], ['gym', 'Treningssenter', 'gym']])}
-        ${o.place === 'home' ? group('Utstyr', 'equip', [['db', 'Benk og manualer', 'dumbbell'], ['bw', 'Bare kroppsvekt', 'body']]) : ''}
-        ${group('Type', 'kind', [['auto', 'La appen velge', 'sparkle'], ['styrke', 'Styrke', 'dumbbell'], ['lop', 'Løping', 'run']])}
+    const nEx = Object.values(EX).filter(e => e.kind !== 'cardio').length;
+    return `<section class="card"><div class="wiz">
+        ${seg('Lengde', 'len', [['kort', 'Kort · 15–25 min'], ['lang', 'Lang · 40–60 min']])}
+        ${seg('Sted', 'place', [['home', 'Hjemme'], ['gym', 'Senteret']])}
+        ${o.place === 'home' ? seg('Utstyr', 'equip', [['db', 'Benk og manualer'], ['bw', 'Kroppsvekt']]) : ''}
+        ${seg('Type', 'kind', [['auto', 'Automatisk'], ['styrke', 'Styrke'], ['lop', 'Løping']])}
       </div></section>
       <section class="card session mt">
-        <div class="session-top"><div><div class="eyebrow">Forslag</div><h3>${esc(sug.title)}</h3><div class="sub">${esc(sug.sub)} · ca. ${sug.est} min</div></div><div class="kind-badge ${sug.kind}">${ic(isRun ? 'run' : 'dumbbell')}</div></div>
-        <ul class="reasons">${sug.reasons.map(r => `<li>${esc(r)}</li>`).join('')}</ul>
+        <div class="eyebrow">Forslag</div><h3>${esc(sug.title)}</h3><div class="sub">${esc(sug.sub)} · ca. ${sug.est} min</div>
+        ${sug.reasons.length ? `<p class="why">${sug.reasons.map(esc).join(' ')}</p>` : ''}
         ${isRun ? '' : `<div class="items">${sug.items.map(itemRow).join('')}</div>`}
-        <div class="btn-row"><button class="btn glo" data-a="startSug">${ic('play')} Start</button><button class="icon-btn" style="width:52px;height:52px" data-a="shuffle" aria-label="Nytt forslag">${ic('shuffle')}</button></div>
-        ${!isRun ? `<div class="flex mt space">${sug.program ? '<button class="link-btn" data-a="variation">Vis variasjon i stedet</button>' : '<span></span>'}<button class="link-btn" data-a="saveProgram">Lagre som eget program</button></div>` : ''}
+        ${!isRun ? `<div class="tune-row">${sug.program ? '<button class="tune-btn" data-a="variation">Variert økt i stedet</button>' : '<button class="tune-btn" data-a="saveProgram">' + ic('plus') + ' Lagre som program</button>'}<button class="tune-btn" data-a="shuffle">${ic('shuffle')} Nytt forslag</button></div>` : ''}
+        <div class="btn-row"><button class="btn glo" data-a="startSug">${ic('play')} Start</button></div>
       </section>
-      <div class="section-h"><h2>Programmene dine</h2><button class="link" data-a="newProgram">+ Nytt</button></div>
-      ${progs.map(p => `<button class="card prog-card" data-a="program" data-id="${p.id}" style="margin-top:10px"><div class="kind-badge styrke">${ic(p.place === 'home' ? 'house' : 'gym')}</div><div class="grow"><h3>${esc(p.name)}</h3><div class="faint" style="font-size:.86rem">${p.place === 'home' ? 'Hjemme' : 'Senter'} · ${p.items.length} øvelser · ca. ${E.programEst(p)} min · sist ${lastOf(p.id)}</div></div>${sug.src === p.id ? '<span class="pill glo">Neste</span>' : p.rotate === false ? '<span class="pill">Utenfor forslag</span>' : ''}${ic('chev')}</button>`).join('')}
-      <button class="card prog-card new-prog" data-a="newProgram" style="margin-top:10px"><div class="kind-badge" style="background:var(--papir-2)">${ic('plus')}</div><div class="grow"><h3>Lag et nytt program</h3><div class="faint" style="font-size:.86rem">Velg fra ${Object.values(EX).filter(e => e.kind !== 'cardio').length} øvelser, eller la appen lage et forslag</div></div>${ic('chev')}</button>
+      <div class="section-h"><h2>Programmene dine</h2><button class="link" data-a="newProgram">Nytt</button></div>
+      <section class="card card-tight"><div class="list">
+        ${progs.map(p => `<button class="li tap" data-a="program" data-id="${p.id}" style="width:100%;text-align:left"><span class="grow"><span class="t" style="display:block">${esc(p.name)}</span><span class="s">${p.place === 'home' ? 'Hjemme' : 'Senter'} · ${p.items.length} øvelser · ca. ${E.programEst(p)} min · ${lastOf(p.id)}</span></span>${sug.src === p.id ? '<span class="pill glo">Neste</span>' : p.rotate === false ? '<span class="pill">Utenfor forslag</span>' : ''}${ic('chev')}</button>`).join('')}
+        <button class="li tap" data-a="newProgram" style="width:100%;text-align:left">${ic('plus', 'lead-ic')}<span class="grow"><span class="t" style="display:block">Lag et nytt program</span><span class="s">Velg blant ${nEx} øvelser</span></span></button>
+      </div></section>
       ${(S().hiddenPrograms || []).length ? `<button class="link-btn mt" data-a="unhidePrograms">Vis skjulte programmer (${S().hiddenPrograms.length})</button>` : ''}`;
   }
 
@@ -49,17 +51,16 @@
     const pts = ints.map((w, i) => ({ x: i, y: w.run.speed }));
     const km = runs.reduce((a, w) => a + (w.run && w.run.km || 0), 0);
     const mins = runs.reduce((a, w) => a + (w.dur || 0), 0);
-    const T = DATA.RUN_TYPES[plan.mode] || DATA.RUN_TYPES.rolig;
-    return `<section class="card session run-hero"><div class="session-top"><div><div class="eyebrow">Neste løpeøkt</div><h3>${esc(plan.title)}</h3><div class="sub">${esc(plan.sub)} · ca. ${plan.est} min</div></div><div class="kind-badge ${T.hard ? 'lop-hard' : 'lop'}">${ic(T.icon)}</div></div>
-        <ul class="reasons">${plan.reasons.map(r => `<li>${esc(r)}</li>`).join('')}</ul>
+    return `<section class="card session"><div class="eyebrow">Neste løpeøkt</div><h3>${esc(plan.title)}</h3><div class="sub">${esc(plan.sub)} · ca. ${plan.est} min</div>
+        ${plan.reasons.length ? `<p class="why">${plan.reasons.map(esc).join(' ')}</p>` : ''}
+        ${P.sessions.length > 1 ? `<div class="seg mt2" style="overflow-x:auto">${P.sessions.map(x => `<button class="${x.id === plan.sid ? 'on' : ''}" data-a="runPick" data-id="${x.id}">${esc(x.name)}</button>`).join('')}</div>` : ''}
         <div class="btn-row"><button class="btn glo" data-a="runGo">${ic('play')} Start</button></div>
-        ${P.sessions.length > 1 ? `<div class="eyebrow mt2">Eller velg en annen</div><div class="chips mt">${P.sessions.map(x => `<button class="chip ${x.id === plan.sid ? 'on' : ''}" data-a="runPick" data-id="${x.id}">${esc(x.name)}</button>`).join('')}</div>` : ''}
       </section>
       <div class="section-h"><h2>${esc(P.name)}</h2><button class="link" data-a="runProgEdit">Endre</button></div>
-      <section class="card card-tight"><p class="faint" style="font-size:.86rem;margin:2px 2px 6px">${S().profile.runGoal ?? 1} løpeøkter i uka · øktene går i rotasjon</p>
+      <section class="card card-tight"><p class="faint" style="font-size:.86rem;margin:2px 2px 6px">${(n => n + (n === 1 ? ' løpeøkt' : ' løpeøkter'))(S().profile.runGoal ?? 1)} i uka. Øktene går på rundgang.</p>
         <div class="list">${P.sessions.map(App.sessionRow).join('') || '<p class="empty">Ingen økter i programmet ennå.</p>'}</div>
-        <div class="btn-row"><button class="btn soft" data-a="runSesNew">${ic('plus')} Ny økt</button><button class="btn soft" data-a="runTpl">${ic('list')} Bytt program</button></div></section>
-      <div class="btn-row"><button class="btn soft" data-a="logWorkout" data-kind="lop">${ic('plus')} Logg en tur</button></div>
+        <div class="tune-row"><button class="tune-btn" data-a="runSesNew">${ic('plus')} Ny økt</button><button class="tune-btn" data-a="runTpl">${ic('list')} Bytt program</button></div></section>
+      <button class="btn soft block mt" data-a="logWorkout" data-kind="lop">${ic('plus')} Logg en tur du har gått eller løpt</button>
       <div class="section-h"><h2>Fart over tid</h2>${main ? `<span class="faint" style="font-weight:600">${esc(main.name)}</span>` : ''}</div>
       <section class="card">${UI.lineChart(pts, { cls: 'fjord', label: 'Intervallfart', empty: main ? 'Grafen dukker opp etter to økter med «' + esc(main.name) + '».' : 'Legg til en intervalløkt på mølla for å følge farten.' })}
         <div class="kv"><div><b>${runs.length}</b><span>løpeøkter</span></div><div><b>${Math.round(mins / 6) / 10 ? (Math.round(mins / 6) / 10).toLocaleString('nb-NO') : 0}</b><span>timer løpt</span></div><div><b>${main ? (main.speed - (main.startSpeed || main.speed) >= 0 ? '+' : '') + UI.nf1(main.speed - (main.startSpeed || main.speed)) : '–'}</b><span>km/t siden start</span></div></div></section>
@@ -74,7 +75,7 @@
     const p = App.pace; const pace = p.min / p.km; const kmh = p.km / (p.min / 60);
     return `<div class="flex space"><span class="t" style="font-weight:600">Distanse</span>${UI.stepper('pkm', p.km, { step: 0.5, dec: 1, min: 0.5, max: 100, unit: 'km' })}</div>
       <div class="flex space mt"><span class="t" style="font-weight:600">Tid</span>${UI.stepper('pmin', p.min, { step: 1, min: 1, max: 600, unit: 'min' })}</div>
-      <div class="kv"><div><b>${Math.floor(pace)}:${String(Math.round((pace % 1) * 60)).padStart(2, '0')}</b><span>min per km</span></div><div><b>${UI.nf1(kmh)}</b><span>km/t</span></div><div><b>${Math.floor(pace * 10 / 60) ? Math.floor(pace * 10 / 60) + ' t ' : ''}${Math.round(pace * 10 % 60)} min</b><span>på 10 km</span></div></div>`;
+      <div class="kv"><div><b>${Math.floor(pace)}:${String(Math.round((pace % 1) * 60)).padStart(2, '0')}</b><span>min per km</span></div><div><b>${UI.nf1(kmh)}</b><span>km/t</span></div><div><b>${(m => (Math.floor(m / 60) ? Math.floor(m / 60) + ' t' : '') + (m % 60 || !Math.floor(m / 60) ? ' ' + (m % 60) + ' min' : ''))(Math.round(pace * 10)).trim()}</b><span>på 10 km</span></div></div>`;
   }
   onStep.pkm = v => { App.pace.km = v; $('#pace').innerHTML = paceCard(); };
   onStep.pmin = v => { App.pace.min = v; $('#pace').innerHTML = paceCard(); };
@@ -90,7 +91,7 @@
     if (sets) meta.push(sets + ' sett');
     if (w.run && w.run.speed && w.run.kind === 'intervall') meta.push(UI.nf1(w.run.speed) + ' km/t');
     if (w.run && w.run.km) meta.push(UI.nf(w.run.km) + ' km');
-    return `<button class="li tap log-item" data-a="workout" data-id="${w.id}"><span class="kind-badge ${k}">${ic(k === 'lop' ? 'run' : k === 'styrke' ? 'dumbbell' : 'leaf')}</span><span class="grow"><span class="t" style="display:block">${esc(w.title)}${w.prs && w.prs.length ? ` <span class="pill okker" style="margin-left:4px">${ic('bolt')} ${w.prs.length}</span>` : ''}</span><span class="s">${meta.join(' · ')}</span></span>${ic('chev')}</button>`;
+    return `<button class="li tap log-item" data-a="workout" data-id="${w.id}">${ic(k === 'lop' ? 'run' : k === 'styrke' ? 'dumbbell' : 'leaf', 'lead-ic')}<span class="grow"><span class="t" style="display:block">${esc(w.title)}${w.prs && w.prs.length ? ` <span class="pill okker" style="margin-left:4px">${ic('bolt')} ${w.prs.length}</span>` : ''}</span><span class="s">${meta.join(' · ')}</span></span>${ic('chev')}</button>`;
   }
   App.logRow = logRow;
 
@@ -105,7 +106,7 @@
 
   Views.trening = () => {
     const sub = App.sub.trening;
-    return `<header class="top"><div><div class="eyebrow">Trening</div><h1 class="display">${{ okt: 'Dagens økt', lop: 'Løping', ovelser: 'Øvelser', logg: 'Treningslogg' }[sub]}</h1></div><button class="avatar" data-a="quick" aria-label="Logg">${ic('plus')}</button></header>
+    return `<header class="top"><div><h1 class="display">${{ okt: 'Dagens økt', lop: 'Løping', ovelser: 'Øvelser', logg: 'Treningslogg' }[sub]}</h1></div><button class="avatar" data-a="quick" aria-label="Logg">${ic('plus')}</button></header>
       ${subnav()}${{ okt, lop, ovelser, logg }[sub]()}`;
   };
 

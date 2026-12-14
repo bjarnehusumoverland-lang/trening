@@ -22,6 +22,7 @@
     } else if (step === 1) {
       body = `${dots}<h1>Hva skal jeg kalle deg?</h1><p>Bare fornavnet holder.</p>
         <div class="field"><input id="oname" class="input" value="${esc(p.name)}" placeholder="Navnet ditt" autocomplete="given-name" enterkeyhint="next"></div>
+        <button class="av-row mt2" data-o="avatar">${Avatar.portrait()}<span class="grow"><b>${Avatar.saved() ? 'Avataren din' : 'Lag avataren din'}</b><small>${Avatar.saved() ? 'Trykk for å endre' : 'Den gjør øvelsene sammen med deg'}</small></span>${ic('chev')}</button>
         <div class="grow"></div><button class="btn primary block" data-o="next">Videre</button>`;
     } else if (step === 2) {
       body = `${dots}<h1>Hvor ofte vil du trene?</h1><p>Ukevarden får like mange steiner. Den fylles én økt om gangen.</p>
@@ -70,6 +71,7 @@
     const b = e.target.closest('[data-o]'); if (!b) return; const k = b.dataset.o; const s = S();
     if (k === 'next') { if (step === 1) s.profile.name = ($('#oname').value || '').trim(); step++; draw(); UI.haptic(6); }
     if (k === 'incline') { s.profile.incline = !s.profile.incline; draw(); }
+    if (k === 'avatar') { const n = $('#oname'); if (n) s.profile.name = n.value.trim(); Avatar.edit({ z: 80, onDone: () => { if (el) draw(); } }); }
     if (k === 'house') {
       App.applyRoomCounts(counts); s.house.setup = true; s.house.setupWeek = D.weekStart(D.today()); s.house.setupDate = D.today();
       step++; finishPrep(); draw();

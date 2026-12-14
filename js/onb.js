@@ -11,7 +11,7 @@
   }
 
   function draw() {
-    const s = S(); const p = s.profile; const o = p.sugOpts = p.sugOpts || { len: 'lang', place: 'gym', equip: 'db', kind: 'auto' };
+    const s = S(); E.runProg(); const p = s.profile; const o = p.sugOpts = p.sugOpts || { len: 'lang', place: 'gym', equip: 'db', kind: 'auto' };
     const dots = `<div class="dots">${Array.from({ length: STEPS }, (_, i) => `<i class="${i <= step - 1 ? 'on' : ''}"></i>`).join('')}</div>`;
     let body = '';
     if (step === 0) {
@@ -27,8 +27,10 @@
       body = `${dots}<h1>Hvor ofte vil du trene?</h1><p>Ukevarden får like mange steiner. Den fylles én økt om gangen.</p>
         <div class="lbl">Økter i uka</div><div class="chips">${[2, 3, 4, 5, 6].map(n => `<button class="chip ${p.weeklyGoal === n ? 'on' : ''}" data-goal="${n}">${n}</button>`).join('')}</div>
         <div class="lbl">Hvorav løping</div><div class="chips">${[0, 1, 2, 3].map(n => `<button class="chip ${p.runGoal === n ? 'on' : ''}" data-run="${n}">${n}</button>`).join('')}</div>
-        <div class="lbl">Intervallfart på mølla nå</div>${UI.stepper('ospeed', s.run.speed, { step: 0.1, dec: 1, min: 4, max: 25, unit: 'km/t' })}
-        <p style="font-size:.86rem;color:#9FA9A8">Klarer du alle dragene, øker farten med 0,2 km/t neste gang.</p>
+        <div class="lbl">Løpeprogram</div><div class="chips">${DATA.RUN_TEMPLATES.map(t => `<button class="chip ${(s.runProg && s.runProg.tpl) === t.id ? 'on' : ''}" data-tpl="${t.id}">${esc(t.n)}</button>`).join('')}</div>
+        <p style="font-size:.86rem;color:#9FA9A8;margin-top:8px">${esc((DATA.RUN_TEMPLATES.find(t => t.id === (s.runProg && s.runProg.tpl)) || DATA.RUN_TEMPLATES[0]).d)}</p>
+        ${E.mainInterval() && E.mainInterval().where === 'molle' ? `<div class="lbl">Intervallfart på mølla nå</div>${UI.stepper('ospeed', E.mainInterval().speed, { step: 0.1, dec: 1, min: 4, max: 25, unit: 'km/t' })}
+        <p style="font-size:.86rem;color:#9FA9A8">Klarer du alle dragene, øker farten med 0,2 km/t neste gang.</p>` : ''}
         <div class="grow"></div><button class="btn primary block" data-o="next">Videre</button>`;
     } else if (step === 3) {
       body = `${dots}<h1>Hvor trener du?</h1><p>Forslagene tilpasses utstyret ditt. Korte økter hjemme, lengre på senteret, eller det du selv velger.</p>
@@ -52,11 +54,16 @@
     const n = $('#oname'); if (n) { setTimeout(() => n.focus(), 350); n.addEventListener('keydown', e => { if (e.key === 'Enter') { p.name = n.value.trim(); step++; draw(); } }); }
     $$('[data-goal]', el).forEach(b => b.onclick = () => { p.weeklyGoal = +b.dataset.goal; draw(); });
     $$('[data-run]', el).forEach(b => b.onclick = () => { p.runGoal = +b.dataset.run; draw(); });
+    $$('[data-tpl]', el).forEach(b => b.onclick = () => {
+      const t = DATA.RUN_TEMPLATES.find(x => x.id === b.dataset.tpl);
+      s.runProg = { id: uid(), tpl: t.id, name: t.n, sessions: t.sessions.map(x => Object.assign({ id: uid() }, JSON.parse(JSON.stringify(x)), x.speed ? { startSpeed: x.speed } : {})) };
+      p.runGoal = Math.max(p.runGoal || 0, Math.min(t.perWeek, p.weeklyGoal)); draw();
+    });
     $$('[data-place]', el).forEach(b => b.onclick = () => { o.place = b.dataset.place; o.len = o.place === 'home' ? 'kort' : 'lang'; draw(); });
     $$('[data-equip]', el).forEach(b => b.onclick = () => { p.homeEquip = b.dataset.equip; o.equip = b.dataset.equip; draw(); });
   }
 
-  onStep.ospeed = v => { S().run.speed = v; S().run.startSpeed = v; };
+  onStep.ospeed = v => { const m = E.mainInterval(); if (m) { m.speed = v; m.startSpeed = v; } };
   Object.keys(DATA.ROOMS).forEach(k => { onStep['oroom_' + k] = v => { counts[k] = v; }; });
 
   function click(e) {
@@ -78,7 +85,7 @@
   function finishPrep() {
     const s = S();
     if (!s.onboarded) {
-      s.onboarded = true; s.lastVisit = D.today(); s.run.startSpeed = s.run.speed;
+      s.onboarded = true; s.lastVisit = D.today(); E.runProg();
       s.house.extraStart = D.weekStart(D.today());
       Store.award('start', DATA.HM.start, 'start', 'Velkommen');
     }

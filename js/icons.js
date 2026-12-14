@@ -47,6 +47,7 @@
     minus: '<path d="M6 12h12"/>',
     snack: '<path d="M6 8.5h12l-1.2 11a1.5 1.5 0 0 1-1.5 1.3H8.7a1.5 1.5 0 0 1-1.5-1.3z"/><path d="M9 8.5 10.5 4M15 8.5 13.5 4"/><path d="m4 4 16 16"/>',
     glass: '<path d="M6.5 4h11l-1.5 16h-8z"/><path d="M7.2 9h9.6"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>',
     night: '<path d="M18 15.5A6.5 6.5 0 0 1 10.5 6a6.5 6.5 0 1 0 7.5 9.5z"/><path d="M5 20 19 6"/>',
   };
   window.ic = (name, cls) => `<svg class="ic ${cls || ''}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${P[name] || P.sparkle}</svg>`;

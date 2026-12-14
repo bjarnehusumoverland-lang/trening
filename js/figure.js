@@ -123,6 +123,7 @@
       if (pr.k === 'pullbar') { inc([pr.x1, pr.y - 3]); inc([pr.x2, pr.y]); }
       if (pr.k === 'dipbar') { inc([pr.x1, pr.y - 3]); inc([pr.x2, 92]); }
       if (pr.k === 'seat') { inc([pr.x, pr.y]); inc([pr.x + pr.w, pr.y + pr.h]); }
+      if (pr.k === 'machine' || (pr.k === 'incline' && pr.legs)) { const n = (pr.d || pr.legs).match(/-?\d+(\.\d+)?/g).map(Number); for (let i = 0; i + 1 < n.length; i += 2) inc([n[i], n[i + 1]]); }
       if (pr.k === 'box') { inc([pr.x1, pr.y]); inc([pr.x2, 92]); }
     });
     inc([x0, 92]); inc([x1, 95]);
@@ -204,6 +205,9 @@
         el('circle', { cx: s.hip[0] + 1, cy: s.hip[1] - 5, r: 4.8, class: 'fig-db' }, eq);
       } else if (pr.k === 'roller') {
         const a = s.l1[1]; el('circle', { cx: a[0] + (pr.dx || 0), cy: a[1] + (pr.dy || 0), r: 3.6, class: 'fig-plate' }, eq);
+      } else if (pr.k === 'sled') {
+        const a = s.l1[1], k = s.l1[0]; const L0 = Math.hypot(a[0] - k[0], a[1] - k[1]) || 1; const v = [(a[0] - k[0]) / L0, (a[1] - k[1]) / L0]; const q = [-v[1], v[0]];
+        el('path', { d: `M${a[0] + v[0] * 3 - q[0] * 10} ${a[1] + v[1] * 3 - q[1] * 10} L${a[0] + v[0] * 3 + q[0] * 10} ${a[1] + v[1] * 3 + q[1] * 10}`, class: 'fig-sled' }, eq);
       } else if (pr.k === 'wbar') {
         el('path', { d: `M${hand2[0] - 5} ${hand2[1]} L${hand1[0] + 5} ${hand1[1]}`, class: 'fig-bar' }, eq);
       } else if (pr.k === 'handle') {

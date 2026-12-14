@@ -23,7 +23,7 @@
     const ex = EX[it.ex];
     if (ex.kind === 'cardio') {
       const c = it.cardio || { reps: 4, work: 4, rest: 3 };
-      return { ex: it.ex, cardio: Object.assign({ speed: S().run.speed, walk: S().run.walk }, c), sets: Array.from({ length: c.reps }, () => ({ done: false })) };
+      const m = E.mainInterval(); return { ex: it.ex, cardio: Object.assign({ speed: m ? m.speed : 10, walk: m ? m.walk : 6, sid: m ? m.id : null }, c), sets: Array.from({ length: c.reps }, () => ({ done: false })) };
     }
     const reps = it.reps && it.reps.length ? it.reps : Array.from({ length: ex.sets || 3 }, () => ex.reps[1]);
     return { ex: it.ex, note: it.note, up: it.up, max: it.max, range: it.range, sets: reps.map(r => ({ w: it.w == null ? null : it.w, r: r || (it.max ? 5 : ex.reps[0]), done: false })) };
@@ -185,19 +185,16 @@
     const w = { type: 'styrke', title: plan.title, src: plan.src, dur, len: plan.len, place: plan.place, items };
     const cardio = items.find(x => x.cardio);
     if (cardio) {
-      w.run = { kind: 'intervall', reps: cardio.sets.filter(s => s.done).length, work: cardio.cardio.work, rest: cardio.cardio.rest, speed: cardio.cardio.speed, walk: cardio.cardio.walk, feel };
-      progress(feel, cardio.cardio.speed, cardio.sets.every(s => s.done));
+      w.run = { kind: 'intervall', sid: cardio.cardio.sid, reps: cardio.sets.filter(s => s.done).length, work: cardio.cardio.work, rest: cardio.cardio.rest, speed: cardio.cardio.speed, walk: cardio.cardio.walk, feel };
+      progress(cardio.cardio.sid, feel, cardio.sets.every(s => s.done));
     }
     close();
     App.finishWorkout(w);
   }
 
-  function progress(feel, speed, allDone) {
-    const R = S().run;
-    if (allDone && (feel === 'lett' || feel === 'passe') && Math.abs(speed - R.speed) < 0.05) {
-      R.speed = Math.round((R.speed + 0.2) * 10) / 10; Store.save();
-      setTimeout(() => UI.toast('Neste gang: ' + UI.nf1(R.speed) + ' km/t på dragene.', { icon: 'run', tone: 'glo' }), 2200);
-    }
+  function progress(sid, feel, complete) {
+    const msg = E.progressRun(sid, feel, complete);
+    if (msg) setTimeout(() => UI.toast(UI.esc(msg), { icon: 'run', tone: 'glo' }), 2200);
   }
 
   function close() {
@@ -246,12 +243,22 @@
   let T = null;
 
   function phasesFor(plan) {
-    const ph = [];
-    if (plan.mode === 'rolig') { ph.push({ k: 'run', n: 'Rolig løp', sec: plan.min * 60, sp: null, txt: 'Pratetempo' }); return ph; }
-    if (plan.warm) ph.push({ k: 'warm', n: 'Oppvarming', sec: plan.warm * 60, txt: plan.outdoor ? 'Rolig jogg' : UI.nf1(Math.max(plan.walk + 1.5, plan.speed - 2.5)) + ' km/t' });
+    const ph = []; const out = plan.outdoor; const kmh = v => UI.nf1(v) + ' km/t';
+    if (plan.mode === 'rolig' || plan.mode === 'langtur') { ph.push({ k: 'run', n: plan.mode === 'langtur' ? 'Langtur' : 'Rolig løp', sec: plan.min * 60, txt: out || !plan.speed ? 'Pratetempo' : kmh(plan.speed) }); return ph; }
+    if (plan.mode === 'gaalop') {
+      ph.push({ k: 'warm', n: 'Rask gange', sec: 5 * 60, txt: 'Varm opp' });
+      for (let i = 0; i < plan.reps; i++) {
+        ph.push({ k: 'run', n: plan.reps > 1 ? 'Løp ' + (i + 1) + ' av ' + plan.reps : 'Løp', sec: plan.work * 60, txt: 'Rolig jogg' });
+        if (i < plan.reps - 1 && plan.rest) ph.push({ k: 'walk', n: 'Gå', sec: plan.rest * 60, txt: 'Rask gange' });
+      }
+      ph.push({ k: 'cool', n: 'Gå rolig', sec: 5 * 60, txt: 'Ned i tempo' });
+      return ph;
+    }
+    const terskel = plan.mode === 'terskel';
+    if (plan.warm) ph.push({ k: 'warm', n: 'Oppvarming', sec: plan.warm * 60, txt: out ? 'Rolig jogg' : kmh(Math.max((plan.walk || 6) + 1.5, plan.speed - 2.5)) });
     for (let i = 0; i < plan.reps; i++) {
-      ph.push({ k: 'run', n: 'Drag ' + (i + 1) + ' av ' + plan.reps, sec: plan.work * 60, txt: plan.outdoor ? 'Hardt tempo' : UI.nf1(plan.speed) + ' km/t' });
-      if (i < plan.reps - 1 || !plan.cool) ph.push({ k: 'walk', n: 'Gå rolig', sec: plan.rest * 60, txt: plan.outdoor ? 'Rolig gange' : UI.nf1(plan.walk) + ' km/t' });
+      ph.push({ k: 'run', n: 'Drag ' + (i + 1) + ' av ' + plan.reps, sec: plan.work * 60, txt: out ? (terskel ? 'Terskeltempo' : 'Hardt tempo') : kmh(plan.speed) });
+      if (i < plan.reps - 1 || !plan.cool) ph.push({ k: 'walk', n: terskel ? 'Rolig jogg' : 'Gå rolig', sec: plan.rest * 60, txt: out ? (terskel ? 'Rolig jogg' : 'Rolig gange') : kmh(plan.walk) });
     }
     if (plan.cool) ph.push({ k: 'cool', n: 'Nedjogg', sec: plan.cool * 60, txt: 'Rolig' });
     return ph;
@@ -327,17 +334,20 @@
   function tfinish(complete) {
     const plan = T.plan; const mins = Math.max(1, Math.round((Date.now() - T.t0) / 60000)); const runsDone = T.ph.slice(0, T.i + (complete ? 1 : 0)).filter(p => p.k === 'run').length;
     const cb = T.cb; clearInterval(T.iv); T.paused = true;
+    const easy = plan.mode === 'rolig' || plan.mode === 'langtur';
     UI.sound.summit();
     if (plan.embedded) { tclose(); cb && cb(complete); return; }
     const sh = UI.sheet({
       title: complete ? 'Ferdig! Hvordan gikk det?' : 'Hvordan gikk det?', sticky: true,
-      body: `<p class="muted">${plan.mode === 'rolig' ? mins + ' minutter rolig løping.' : runsDone + ' av ' + plan.reps + ' drag' + (plan.outdoor ? '.' : ' på ' + UI.nf1(plan.speed) + ' km/t.')}</p>
-        <div class="gap mt2">${(plan.mode === 'rolig' ? [['passe', 'Det gikk fint'], ['tungt', 'Det var tungt']] : [['lett', 'Lett – klarte alt'], ['passe', 'Passe – klarte alt'], ['tungt', 'Tungt – klarte alt'], ['ikke', 'Klarte ikke alle dragene']]).map(([k, n]) => `<button class="btn soft block" data-feel="${k}">${n}</button>`).join('')}</div>`,
+      body: `<p class="muted">${easy ? mins + ' minutter.' : plan.mode === 'gaalop' ? runsDone + ' av ' + plan.reps + ' løpedrag.' : runsDone + ' av ' + plan.reps + ' drag' + (plan.outdoor ? '.' : ' på ' + UI.nf1(plan.speed) + ' km/t.')}</p>
+        <div class="gap mt2">${(easy ? [['passe', 'Det gikk fint'], ['tungt', 'Det var tungt']] : [['lett', 'Lett – klarte alt'], ['passe', 'Passe – klarte alt'], ['tungt', 'Tungt – klarte alt'], ['ikke', 'Klarte ikke alt']]).map(([k, n]) => `<button class="btn soft block" data-feel="${k}">${n}</button>`).join('')}</div>`,
     });
     $$('[data-feel]', sh.el).forEach(b => b.onclick = () => {
       const feel = b.dataset.feel; sh.close(); tclose();
-      const w = { type: 'lop', title: plan.title, src: plan.src || 'klokke', dur: mins, len: plan.len, place: plan.place, run: plan.mode === 'rolig' ? { kind: 'rolig', min: mins, feel } : { kind: 'intervall', reps: runsDone, work: plan.work, rest: plan.rest, speed: plan.outdoor ? null : plan.speed, walk: plan.walk, outdoor: plan.outdoor, feel } };
-      if (plan.mode !== 'rolig' && !plan.outdoor) progress(feel, plan.speed, complete && runsDone >= plan.reps);
+      const kind = plan.mode === 'intervall' || plan.mode === 'terskel' || plan.mode === 'gaalop' || plan.mode === 'langtur' ? plan.mode : 'rolig';
+      const w = { type: 'lop', title: plan.title, src: plan.src || 'klokke', dur: mins, len: plan.len, place: plan.place,
+        run: easy ? { kind, sid: plan.sid, min: mins, speed: plan.outdoor ? null : plan.speed, feel } : { kind, sid: plan.sid, reps: runsDone, work: plan.work, rest: plan.rest, speed: plan.outdoor || kind === 'gaalop' ? null : plan.speed, walk: plan.walk, outdoor: plan.outdoor, stage: plan.stage, feel } };
+      progress(plan.sid, feel, complete && (easy || runsDone >= plan.reps));
       App.finishWorkout(w);
       cb && cb(true);
     });

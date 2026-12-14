@@ -9,7 +9,7 @@
   function itemRow(it) {
     const ex = EX[it.ex];
     let s;
-    if (ex.kind === 'cardio') s = it.cardio.reps + ' × ' + it.cardio.work + ' min · ' + UI.nf1(it.cardio.speed) + ' km/t';
+    if (ex.kind === 'cardio') s = it.cardio.reps + ' × ' + it.cardio.work + ' min · ' + UI.nf1(it.cardio.speed || 10) + ' km/t';
     else s = it.reps.length + ' sett × ' + (it.max ? 'maks' : (it.reps.every(r => r === it.reps[0]) ? it.reps[0] : it.reps.join('-'))) + (ex.kind === 'time' ? ' s' : ex.kind === 'side' ? ' per side' : '') + (it.w ? ' · ' + UI.nf(it.w) + ' kg' : '');
     return `<button class="item" data-a="exInfo" data-id="${it.ex}"><div class="fig-box" data-fig="${it.ex}"></div><div><div class="t">${esc(ex.n)}</div><div class="s">${s}${it.up ? ' · <span class="up">↑ et hakk opp</span>' : ''}</div></div>${ic('info')}</button>`;
   }
@@ -17,8 +17,7 @@
   function okt() {
     const o = App.sugOpts(); const sug = App.suggestion();
     const group = (lbl, k, list) => `<div><div class="lbl">${lbl}</div><div class="chips">${list.map(([v, n, i]) => `<button class="chip ${o[k] === v ? 'on' : ''}" data-a="sugOpt" data-k="${k}" data-v="${v}">${i ? ic(i) : ''}${n}</button>`).join('')}</div></div>`;
-    const due = E.programDue().id;
-    const progs = DATA.PROGRAMS.concat(S().programs || []);
+    const progs = E.programs();
     const lastOf = id => { const w = E.sorted().filter(x => x.src === id).pop(); return w ? D.rel(w.d) : 'aldri'; };
     const isRun = sug.kind === 'lop';
     return `<section class="card"><div class="eyebrow">Hva skal jeg trene i dag?</div>
@@ -33,27 +32,37 @@
         <ul class="reasons">${sug.reasons.map(r => `<li>${esc(r)}</li>`).join('')}</ul>
         ${isRun ? '' : `<div class="items">${sug.items.map(itemRow).join('')}</div>`}
         <div class="btn-row"><button class="btn glo" data-a="startSug">${ic('play')} Start</button><button class="icon-btn" style="width:52px;height:52px" data-a="shuffle" aria-label="Nytt forslag">${ic('shuffle')}</button></div>
-        ${!isRun ? `<div class="flex mt space">${sug.program ? '<button class="link-btn" data-a="variation">Vis variasjon i stedet</button>' : '<span></span>'}<button class="link-btn" data-a="saveProgram">Lagre som program</button></div>` : ''}
+        ${!isRun ? `<div class="flex mt space">${sug.program ? '<button class="link-btn" data-a="variation">Vis variasjon i stedet</button>' : '<span></span>'}<button class="link-btn" data-a="saveProgram">Lagre som eget program</button></div>` : ''}
       </section>
-      <div class="section-h"><h2>Programmene dine</h2></div>
-      ${progs.map(p => `<button class="card prog-card" data-a="program" data-id="${p.id}" style="margin-top:10px"><div class="kind-badge styrke">${ic(p.place === 'home' ? 'house' : 'gym')}</div><div class="grow"><h3>${esc(p.name)}</h3><div class="faint" style="font-size:.86rem">${esc(p.tag || '')}${p.tag ? ' · ' : ''}${p.items.length} øvelser · sist ${lastOf(p.id)}</div></div>${p.id === due ? '<span class="pill glo">Neste</span>' : ''}${ic('chev')}</button>`).join('')}`;
+      <div class="section-h"><h2>Programmene dine</h2><button class="link" data-a="newProgram">+ Nytt</button></div>
+      ${progs.map(p => `<button class="card prog-card" data-a="program" data-id="${p.id}" style="margin-top:10px"><div class="kind-badge styrke">${ic(p.place === 'home' ? 'house' : 'gym')}</div><div class="grow"><h3>${esc(p.name)}</h3><div class="faint" style="font-size:.86rem">${p.place === 'home' ? 'Hjemme' : 'Senter'} · ${p.items.length} øvelser · ca. ${E.programEst(p)} min · sist ${lastOf(p.id)}</div></div>${sug.src === p.id ? '<span class="pill glo">Neste</span>' : p.rotate === false ? '<span class="pill">Utenfor forslag</span>' : ''}${ic('chev')}</button>`).join('')}
+      <button class="card prog-card new-prog" data-a="newProgram" style="margin-top:10px"><div class="kind-badge" style="background:var(--papir-2)">${ic('plus')}</div><div class="grow"><h3>Lag et nytt program</h3><div class="faint" style="font-size:.86rem">Velg fra ${Object.values(EX).filter(e => e.kind !== 'cardio').length} øvelser, eller la appen lage et forslag</div></div>${ic('chev')}</button>
+      ${(S().hiddenPrograms || []).length ? `<button class="link-btn mt" data-a="unhidePrograms">Vis skjulte programmer (${S().hiddenPrograms.length})</button>` : ''}`;
   }
 
   function lop() {
-    const s = S(); const R = s.run;
-    const runs = E.sorted().filter(w => w.type === 'lop' || (w.run && w.run.kind));
-    const ints = runs.filter(w => w.run && w.run.kind === 'intervall' && w.run.speed);
+    const P = E.runProg(); const o = App.sugOpts();
+    const plan = App.runSugLast = E.suggest({ len: o.len, place: o.place, equip: o.equip, kind: 'lop', pickSid: App.runPickSid });
+    const runs = E.sorted().filter(E.isRunW);
+    const main = E.mainInterval();
+    const ints = runs.filter(w => w.run && w.run.kind === 'intervall' && w.run.speed && (!main || !w.run.sid || w.run.sid === main.id));
     const pts = ints.map((w, i) => ({ x: i, y: w.run.speed }));
-    const gain = Math.round((R.speed - (R.startSpeed || R.speed)) * 10) / 10;
     const km = runs.reduce((a, w) => a + (w.run && w.run.km || 0), 0);
-    return `<section class="card run-hero"><div class="eyebrow">Neste intervalløkt</div>
-      <div class="flex space mt" style="align-items:flex-end"><div class="big-num">${UI.nf1(R.speed)}<small>km/t</small></div><div class="kind-badge lop">${ic('run')}</div></div>
-      <p class="muted mt" style="font-size:.95rem">${R.reps} drag × ${UI.nf(R.work)} min, med ${UI.nf(R.rest)} min gange på ${UI.nf1(R.walk)} km/t mellom. Klarer du alle, øker farten med 0,2 km/t.</p>
-      <div class="kv"><div><b>${ints.length}</b><span>intervalløkter</span></div><div><b>${gain > 0 ? '+' : ''}${UI.nf1(gain)}</b><span>km/t siden start</span></div><div><b>${runs.length}</b><span>løpeøkter</span></div></div>
-      <div class="btn-row"><button class="btn glo" data-a="startRun">${ic('play')} Start intervaller</button></div>
-      <div class="btn-row" style="margin-top:8px"><button class="btn soft" data-a="easyRun">${ic('run')} Rolig tur</button><button class="btn soft" data-a="logWorkout" data-kind="lop">${ic('plus')} Logg tur</button></div></section>
-      <div class="section-h"><h2>Fart over tid</h2></div>
-      <section class="card">${UI.lineChart(pts, { cls: 'fjord', label: 'Intervallfart', empty: 'Grafen dukker opp etter to intervalløkter.' })}</section>
+    const mins = runs.reduce((a, w) => a + (w.dur || 0), 0);
+    const T = DATA.RUN_TYPES[plan.mode] || DATA.RUN_TYPES.rolig;
+    return `<section class="card session run-hero"><div class="session-top"><div><div class="eyebrow">Neste løpeøkt</div><h3>${esc(plan.title)}</h3><div class="sub">${esc(plan.sub)} · ca. ${plan.est} min</div></div><div class="kind-badge ${T.hard ? 'lop-hard' : 'lop'}">${ic(T.icon)}</div></div>
+        <ul class="reasons">${plan.reasons.map(r => `<li>${esc(r)}</li>`).join('')}</ul>
+        <div class="btn-row"><button class="btn glo" data-a="runGo">${ic('play')} Start</button></div>
+        ${P.sessions.length > 1 ? `<div class="eyebrow mt2">Eller velg en annen</div><div class="chips mt">${P.sessions.map(x => `<button class="chip ${x.id === plan.sid ? 'on' : ''}" data-a="runPick" data-id="${x.id}">${esc(x.name)}</button>`).join('')}</div>` : ''}
+      </section>
+      <div class="section-h"><h2>${esc(P.name)}</h2><button class="link" data-a="runProgEdit">Endre</button></div>
+      <section class="card card-tight"><p class="faint" style="font-size:.86rem;margin:2px 2px 6px">${S().profile.runGoal ?? 1} løpeøkter i uka · øktene går i rotasjon</p>
+        <div class="list">${P.sessions.map(App.sessionRow).join('') || '<p class="empty">Ingen økter i programmet ennå.</p>'}</div>
+        <div class="btn-row"><button class="btn soft" data-a="runSesNew">${ic('plus')} Ny økt</button><button class="btn soft" data-a="runTpl">${ic('list')} Bytt program</button></div></section>
+      <div class="btn-row"><button class="btn soft" data-a="logWorkout" data-kind="lop">${ic('plus')} Logg en tur</button></div>
+      <div class="section-h"><h2>Fart over tid</h2>${main ? `<span class="faint" style="font-weight:600">${esc(main.name)}</span>` : ''}</div>
+      <section class="card">${UI.lineChart(pts, { cls: 'fjord', label: 'Intervallfart', empty: main ? 'Grafen dukker opp etter to økter med «' + esc(main.name) + '».' : 'Legg til en intervalløkt på mølla for å følge farten.' })}
+        <div class="kv"><div><b>${runs.length}</b><span>løpeøkter</span></div><div><b>${Math.round(mins / 6) / 10 ? (Math.round(mins / 6) / 10).toLocaleString('nb-NO') : 0}</b><span>timer løpt</span></div><div><b>${main ? (main.speed - (main.startSpeed || main.speed) >= 0 ? '+' : '') + UI.nf1(main.speed - (main.startSpeed || main.speed)) : '–'}</b><span>km/t siden start</span></div></div></section>
       <div class="section-h"><h2>Tempokalkulator</h2></div>
       <section class="card" id="pace">${paceCard()}</section>
       <div class="section-h"><h2>Siste løpeturer</h2>${km ? `<span class="faint" style="font-weight:600">${UI.nf(km)} km totalt</span>` : ''}</div>
@@ -70,13 +79,9 @@
   onStep.pkm = v => { App.pace.km = v; $('#pace').innerHTML = paceCard(); };
   onStep.pmin = v => { App.pace.min = v; $('#pace').innerHTML = paceCard(); };
 
-  function ovelser() {
-    const f = App.lib; const home = App.libHome;
-    const list = Object.values(EX).filter(ex => ex.kind !== 'cardio' && (f === 'alle' || ex.g[0] === f || (ex.g2 || []).includes(f)) && (!home || ex.req !== 'gym'));
-    return `<div class="hscroll">${[['alle', 'Alle']].concat(E.ORDER.map(g => [g, DATA.GROUPS[g]])).map(([k, n]) => `<button class="chip ${f === k ? 'on' : ''}" data-a="libF" data-v="${k}">${n}</button>`).join('')}</div>
-      <div class="flex space mt mb"><span class="faint" style="font-size:.88rem">${list.length} øvelser · trykk for utførelse</span><button class="chip ${home ? 'on' : ''}" data-a="libHome">${ic('house')} Kan gjøres hjemme</button></div>
-      <div class="lib">${list.map(ex => { const b = E.best(ex.id); return `<button class="lib-card" data-a="exInfo" data-id="${ex.id}"><div class="fig-box" data-fig="${ex.id}"></div><b>${esc(ex.n)}</b><small>${b ? 'Beste: ' + (b.w ? UI.nf(b.w) + ' kg × ' : '') + b.r : esc(DATA.GROUPS[ex.g[0]])}</small></button>`; }).join('')}</div>`;
-  }
+  function ovelser() { return Edit.libView(); }
+  App.afterRender = App.afterRender || [];
+  App.afterRender.push(() => { if (App.tab === 'trening' && App.sub.trening === 'ovelser') Edit.libAfter(); });
 
   function logRow(w) {
     const k = w.type; const sets = (w.items || []).reduce((a, it) => a + (it.sets || []).filter(s => s.done).length, 0);
@@ -106,36 +111,36 @@
 
   // ---------- handlinger ----------
   A.exInfo = el => Player.exerciseSheet(el.dataset.id);
-  A.libF = el => { App.lib = el.dataset.v; App.render(); };
-  A.libHome = () => { App.libHome = !App.libHome; App.render(); };
   A.logF = el => { App.logFilter = el.dataset.v; App.render(); };
-  A.easyRun = () => {
-    let min = 30;
-    const sh = UI.sheet({ title: 'Rolig tur', body: `<p class="muted">Løp i et tempo der du kan prate. Det bygger utholdenhet uten å slite deg ut.</p><div class="center mt2">${UI.stepper('easymin', min, { step: 5, min: 5, max: 180, unit: 'min', cls: 'big' })}</div><button class="btn glo block mt2" data-x="go">${ic('play')} Start klokka</button>` });
-    onStep.easymin = v => { min = v; };
-    sh.el.querySelector('[data-x=go]').onclick = () => { sh.close(); Timer.start({ kind: 'lop', mode: 'rolig', title: 'Rolig løpetur', min, src: 'klokke', outdoor: true }); };
-  };
   A.program = el => {
-    const plan = E.fromProgram(el.dataset.id); if (!plan) return;
-    const custom = (S().programs || []).some(p => p.id === el.dataset.id);
+    const id = el.dataset.id; const prog = E.programs().find(p => p.id === id); const plan = E.fromProgram(id); if (!plan) return;
     const sh = UI.sheet({
       title: esc(plan.title),
-      body: `<p class="muted">${esc(plan.sub)} · ca. ${plan.est} min. Vekt og repetisjoner er justert etter forrige gang.</p><div class="items">${plan.items.map(itemRow).join('')}</div>
-        <button class="btn glo block mt2" data-x="go">${ic('play')} Start ${esc(plan.title)}</button>${custom ? '<button class="btn ghost block mt" data-x="del">Slett programmet</button>' : ''}`,
+      body: `<p class="muted">${prog.place === 'home' ? 'Hjemme' : 'Senter'} · ${plan.items.length} øvelser · ca. ${plan.est} min. Vekt og repetisjoner er justert etter forrige gang.</p>
+        ${prog.rotate === false ? '<p class="faint" style="font-size:.86rem">Er ikke med i dagens forslag. Slå det på under Endre.</p>' : ''}
+        <div class="items">${plan.items.map(itemRow).join('')}</div>
+        <button class="btn glo block mt2" data-x="go">${ic('play')} Start ${esc(plan.title)}</button>
+        <div class="btn-row" style="margin-top:8px"><button class="btn soft" data-x="edit">${ic('edit')} Endre</button><button class="btn soft" data-x="copy">${ic('plus')} Kopier</button></div>`,
     });
     App.mountFigs(sh.el);
     sh.el.querySelector('[data-x=go]').onclick = () => { sh.close(); Player.start(plan); };
-    if (custom) sh.el.querySelector('[data-x=del]').onclick = () => UI.confirmSheet('Slette programmet?', 'Øktene du har gjort med det, blir liggende i loggen.', () => { S().programs = S().programs.filter(p => p.id !== el.dataset.id); Store.save(); sh.close(); App.render(); }, { yes: 'Slett', danger: true });
+    sh.el.querySelector('[data-x=edit]').onclick = () => { sh.close(); Edit.editProgram(prog); };
+    sh.el.querySelector('[data-x=copy]').onclick = () => { sh.close(); const c = JSON.parse(JSON.stringify(prog)); delete c.builtin; c.id = uid(); c.name = prog.name + ' (kopi)'; Edit.editProgram(null, { items: c.items, base: c }); };
   };
+  A.newProgram = () => Edit.editProgram(null);
   A.saveProgram = () => {
     const sug = App.suggestion(); if (sug.kind !== 'styrke') return;
-    const sh = UI.sheet({ title: 'Lagre som program', body: `<div class="field"><label for="pn">Navn</label><input id="pn" class="input" value="${sug.place === 'home' ? 'Hjemmeøkt' : 'Mitt program'}"></div><button class="btn glo block mt2" data-x="ok">Lagre</button>` });
-    sh.el.querySelector('[data-x=ok]').onclick = () => {
-      const name = $('#pn', sh.el).value.trim() || 'Mitt program';
-      S().programs.push({ id: uid(), name, place: sug.place, tag: sug.place === 'home' ? 'Hjemme' : 'Senter', items: sug.items.map(it => ({ ex: it.ex, reps: it.reps, w: it.w || undefined, max: it.max })) });
-      Store.save(); sh.close(); UI.toast('«' + esc(name) + '» er lagret under programmene dine.', { icon: 'list' }); App.render();
-    };
+    Edit.editProgram(null, { items: sug.items.map(it => { const ex = EX[it.ex]; return ex.kind === 'cardio' ? { ex: it.ex, cardio: it.cardio } : { ex: it.ex, reps: it.reps.map(r => r || ex.reps[1]), range: ex.reps.slice(), w: it.w || undefined, max: it.max }; }) });
   };
+  A.unhidePrograms = () => { S().hiddenPrograms = []; Store.save(); App.sug = null; App.render(); };
+  // løping
+  A.runGo = () => { const p = App.runSugLast; if (p) Timer.start(p); };
+  A.runPick = el => { App.runPickSid = el.dataset.id; App.render(); };
+  A.runStart = el => { const s = E.runProg().sessions.find(x => x.id === el.dataset.id); if (s) Timer.start(E.runPlanFrom(s, 'lang', [])); };
+  A.runSes = el => Edit.editSession(el.dataset.id);
+  A.runSesNew = () => Edit.editSession(null, { type: 'rolig' });
+  A.runProgEdit = () => Edit.editRunProgram();
+  A.runTpl = () => Edit.chooseRunTemplate();
   A.workout = el => {
     const w = S().workouts.find(x => x.id === el.dataset.id); if (!w) return;
     const items = (w.items || []).map(it => {

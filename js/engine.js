@@ -486,6 +486,18 @@
     const earlier = []; for (let d = 0; d < dw; d++) days[d].forEach(it => { if (!it.done) earlier.push(it); });
     return { today: days[dw], earlier };
   }
+  // Vaskeoppgavene som ikke er gjort denne uka, i rekkefølgen de foreslås: det som ble liggende først,
+  // så dagens, så resten av uka. Innen samme dag kommer de minste først.
+  function houseQueue() {
+    const days = weekPlan(); if (!days) return [];
+    const out = [];
+    days.forEach((list, d) => list.forEach(it => { if (!it.done) out.push(Object.assign({}, it, { pday: d })); }));
+    return out.sort((a, b) => a.pday - b.pday || a.min - b.min);
+  }
+  function houseDoneWeek() {
+    const days = weekPlan(); if (!days) return [];
+    return [].concat(...days).filter(it => it.done);
+  }
   function maintList() {
     const have = roomTypes(); const H = S().house; const t = D.today();
     return DATA.MAINT.filter(m => !m.r.length || m.r.some(x => have.has(x))).map(m => {
@@ -562,7 +574,7 @@
     return { perWeek: (last.kg - first.kg) / days * 7, days, last, first };
   }
 
-  window.E = {
+  window.E = { houseQueue, houseDoneWeek,
     rng, hash, fmtKg, sorted, inWeek, weekCount, weeks, fullWeeks, weekStreak, history, best, e1rm, target, groupState, suggest, fromProgram,
     alternatives, allowed, estimate, roomTypes, extraIndex, swapExtra, extrasDone, cleanItems, weekPlan, cleanToday, maintList,
     habitStreak, choicesOn, starsInMonth, constellationFor, constellationsDone, stats, checkBadges, badgeProgress, weightTrend, goal, cap, ORDER,

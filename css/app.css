@@ -733,3 +733,11 @@ p { margin: 0; }
 .cons-now { display: flex; align-items: center; gap: 14px; padding: 4px 2px 10px; border-bottom: 1px solid var(--line); margin-bottom: 2px; }
 .cons-now .cons { width: 96px; flex: none; padding: 6px; }
 .cons-now .cons svg { height: 54px; }
+details.more { border-top: 1px solid var(--line); margin-top: 2px; }
+details.more > summary { list-style: none; cursor: pointer; padding: 10px 2px; min-height: 44px; }
+details.more > summary::-webkit-details-marker { display: none; }
+details.more[open] > summary .ic { transform: rotate(180deg); }
+.extra.bonus { box-shadow: var(--shadow-1), inset 0 0 0 1.5px color-mix(in srgb, var(--mose) 45%, transparent); }
+.rt-done { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; min-height: 44px; padding: 2px; }
+.rt-done b { font-weight: 600; }
+.rt-done .grow { flex: 1; }

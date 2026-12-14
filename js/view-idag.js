@@ -117,19 +117,58 @@
     return `<button class="qrow" data-a="choice" data-id="${c.id}">${ic(choiceIcon(c.id))}<span class="grow"><span class="t">${esc(c.n)}</span></span>${n ? `<span class="meta star">${ic('star')} ${n}</span>` : ''}<span class="add">${ic('plus')}</span></button>`;
   }
   App.choiceRow = choiceRow;
-  // Én liten ting hjemme: dagens ekstraoppgave. Vaskeplanen og rutinene ligger i Husplanen.
-  function smallThing() {
+  // Én liten ting hjemme om dagen: dagens ekstraoppgave. Når den er gjort, kan du ta én til som bonus
+  // fra vaskeplanen, én om gangen. Appen viser aldri hvor mange som gjenstår.
+  function bonusState() {
+    const H = S().house; const t = D.today();
+    if (!H.bonus || H.bonus.d !== t) H.bonus = { d: t, cur: null, skip: [], n: 0 };
+    return H.bonus;
+  }
+  function bonusQueue() { const B = bonusState(); return E.houseQueue().filter(it => !B.skip.includes(it.key)); }
+  function smallThing(o = {}) {
     const s = S(); const t = D.today(); const H = s.house;
-    const ex = DATA.EXTRA[E.extraIndex(t)]; const done = !!(H.extraLog[t] || {}).done;
-    const cl = H.setup ? E.cleanToday() : null; const left = cl ? cl.today.filter(x => !x.done).length : 0;
-    const link = !H.setup ? `<button class="tune-btn" data-a="houseSetup">Lag en vaskeplan ${ic('chev')}</button>`
-      : left ? `<button class="tune-btn" data-a="go" data-tab="hjem">${left} ${left === 1 ? 'vaskeoppgave' : 'vaskeoppgaver'} i dag ${ic('chev')}</button>`
-      : `<button class="tune-btn" data-a="go" data-tab="hjem">Husplanen ${ic('chev')}</button>`;
-    return `<section class="card extra ${done ? 'done' : ''}">
-        <div class="flex space"><span class="eyebrow">Én liten ting hjemme · ca. 10 min</span>${done ? `<span class="pill mose">${ic('check')} Gjort</span>` : ''}</div>
+    const ex = DATA.EXTRA[E.extraIndex(t)]; const mainDone = !!(H.extraLog[t] || {}).done;
+    const B = bonusState(); const cur = B.cur && E.houseQueue().find(it => it.key === B.cur);
+    const homeLink = o.home ? (H.setup ? '<span></span>' : `<button class="tune-btn" data-a="houseSetup">Lag en vaskeplan ${ic('chev')}</button>`) : H.setup ? `<button class="tune-btn" data-a="go" data-tab="hjem">Husplanen ${ic('chev')}</button>` : `<button class="tune-btn" data-a="houseSetup">Lag en vaskeplan ${ic('chev')}</button>`;
+    if (!mainDone) {
+      return `<section class="card extra">
+        <div class="eyebrow">Én liten ting hjemme · ca. 10 min</div>
         <h3>${esc(ex.n)}</h3>
-        <div class="btn-row">${done ? `<button class="btn ghost small" data-a="houseExtra">Angre</button>` : `<button class="btn mose" data-a="houseExtra">${ic('check')} Gjort</button><button class="btn soft" data-a="extraSwap">${ic('swap')} Bytt</button>`}</div>
-        <div class="tune-row">${link}${done ? '' : `<button class="tune-btn" data-a="igang" data-kind="extra">Hjelp meg i gang</button>`}</div>
+        <div class="btn-row"><button class="btn mose" data-a="houseExtra">${ic('check')} Gjort</button><button class="btn soft" data-a="extraSwap">${ic('swap')} Bytt</button></div>
+        <div class="tune-row">${homeLink}<button class="tune-btn" data-a="igang" data-kind="extra">Hjelp meg i gang</button></div>
+      </section>`;
+    }
+    if (cur) {
+      return `<section class="card extra bonus">
+        <div class="flex space"><span class="eyebrow">Bonus · ca. ${cur.min} min</span><span class="hm-tag num">+${DATA.HM.clean} hm</span></div>
+        <h3>${esc(cur.name)}</h3><p class="faint" style="font-size:.9rem">${esc(cur.room.name)}</p>
+        <div class="btn-row"><button class="btn mose" data-a="bonusDone" data-key="${cur.key}">${ic('check')} Gjort</button><button class="btn soft" data-a="bonusSwap">${ic('swap')} Bytt</button></div>
+        <div class="tune-row"><button class="tune-btn" data-a="bonusSkip">Ikke nå</button><button class="tune-btn" data-a="igang" data-kind="clean">Hjelp meg i gang</button></div>
+      </section>`;
+    }
+    const more = bonusQueue().length;
+    return `<section class="card extra done">
+        <div class="flex space"><span class="eyebrow">Én liten ting hjemme</span><span class="pill mose">${ic('check')} Gjort</span></div>
+        <h3>${esc(ex.n)}</h3>
+        <p class="faint" style="font-size:.9rem">${B.n ? 'Pluss ' + (B.n === 1 ? 'én bonus' : B.n + ' bonuser') + ' i dag. Det holder lenge.' : 'Det holder fint for i dag.'}</p>
+        ${more ? `<button class="btn soft block mt" data-a="bonusTake">${ic('plus')} Ta én til som bonus</button>` : H.setup ? `<p class="faint" style="font-size:.86rem;margin-top:6px">Vaskelista for uka er tom.</p>` : ''}
+        <div class="tune-row"><button class="tune-btn" data-a="houseExtra">Angre</button>${homeLink}</div>
+      </section>`;
+  }
+  App.smallThing = smallThing;
+
+  // De daglige rutinene: små, faste ting. Når alle er gjort, krymper kortet til én linje.
+  function routines() {
+    const H = S().house; const t = D.today(); const rl = H.routineLog[t] || [];
+    if (!H.routines.length) return '';
+    const done = H.routines.filter(r => rl.includes(r.id)).length; const all = done === H.routines.length;
+    if (all && !App.routinesOpen) {
+      return `<section class="card card-tight"><button class="rt-done" data-a="routinesOpen"><span class="ck on">${ic('check')}</span><span class="grow"><b>Daglige rutiner er gjort</b></span><span class="faint" style="font-size:.86rem">Vis</span></button></section>`;
+    }
+    return `<section class="card card-tight">
+        <div class="flex space" style="padding:2px 2px 2px"><span class="eyebrow">Daglige rutiner</span><span class="faint num" style="font-size:.86rem;font-weight:600">${done} av ${H.routines.length}</span></div>
+        <div class="list">${H.routines.map(r => { const on = rl.includes(r.id); return `<button class="li tap slim ${on ? 'on' : ''}" data-a="routine" data-id="${r.id}" style="width:100%;text-align:left"><span class="ck ${on ? 'on' : ''}">${ic('check')}</span><span class="grow t">${esc(r.n)}</span></button>`; }).join('')}</div>
+        ${all ? `<div class="tune-row" style="margin-top:6px;padding-top:10px"><button class="tune-btn" data-a="routinesOpen">Skjul</button><button class="tune-btn" data-a="editRoutines">Endre rutinene</button></div>` : ''}
       </section>`;
   }
 
@@ -180,6 +219,7 @@
       <div style="height:12px"></div>
       ${smallThing()}
       <div style="height:12px"></div>
+      ${routines()}${S().house.routines.length ? '<div style="height:12px"></div>' : ''}
       ${soFar()}`;
   };
 
@@ -206,11 +246,25 @@
     UI.toast(esc(DATA.PRAISE.house[Math.floor(Math.random() * 3)]) + ' <span class="faint">' + E.extrasDone() + ' ekstraoppgaver totalt</span>', { icon: 'broom', hm: DATA.HM.extra });
     App.render();
   };
+  A.bonusTake = () => { const B = bonusState(); const q = bonusQueue(); B.cur = q.length ? q[0].key : null; Store.save(); App.render(); UI.haptic(6); };
+  A.bonusSwap = () => {
+    const B = bonusState(); if (B.cur) B.skip.push(B.cur);
+    const q = bonusQueue(); B.cur = q.length ? q[0].key : null;
+    if (!B.cur) UI.toast('Ingen flere å bytte til i dag.', { icon: 'check' });
+    Store.save(); App.render(); UI.haptic(6);
+  };
+  A.bonusSkip = () => { const B = bonusState(); B.cur = null; Store.save(); App.render(); };
+  A.bonusDone = el => {
+    const B = bonusState(); const key = el.dataset.key;
+    A.clean(el); B.cur = null; B.n++; Store.save(); App.render();
+    UI.toast('Bonus tatt. Godt jobba.', { icon: 'broom', hm: DATA.HM.clean, undo: () => { A.clean({ dataset: { key } }); B.n = Math.max(0, B.n - 1); B.cur = key; Store.save(); App.render(); } });
+  };
   A.extraSwap = () => { E.swapExtra(D.today()); App.render(); UI.haptic(6); };
+  A.routinesOpen = () => { App.routinesOpen = !App.routinesOpen; App.render(); };
   A.routine = el => {
     const t = D.today(); const H = S().house; const L = H.routineLog[t] = H.routineLog[t] || []; const id = el.dataset.id;
     if (L.includes(id)) { H.routineLog[t] = L.filter(x => x !== id); Store.revoke('rt:' + t + ':' + id); }
-    else { L.push(id); Reward.give('routine', DATA.HM.routine, 'rt:' + t + ':' + id, '', { el }); UI.sound.tap(); if (L.length === H.routines.length) UI.toast('Alle rutinene er gjort. Huset holder seg fint.', { icon: 'home' }); }
+    else { L.push(id); Reward.give('routine', DATA.HM.routine, 'rt:' + t + ':' + id, '', { el }); UI.sound.tap(); if (L.length === H.routines.length) { App.routinesOpen = false; UI.toast('Alle rutinene er gjort. Huset holder seg fint.', { icon: 'home' }); } }
     Store.save(); App.render(); UI.haptic(6);
   };
   A.clean = el => {

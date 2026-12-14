@@ -40,6 +40,10 @@
     fryseposer: 'Fryseposer',
     mappe: 'Mappe eller perm',
     batteri: 'Batteri til røykvarsleren',
+    impregnering: 'Impregneringsspray',
+    vakuumposer: 'Vakuumposer til klær',
+    grillborste: 'Grillbørste',
+    terrasseolje: 'Terrasseolje og pensel',
   };
 
   const clean = {

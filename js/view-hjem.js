@@ -51,6 +51,8 @@
           ${done.length ? `<details class="more"><summary class="tune-btn">Gjort denne uka (${done.length}) ${ic('down')}</summary><div class="list">${done.map(row).join('')}</div></details>` : ''}</section>`;
       })() : `<section class="card"><p class="muted">Fortell appen hvilke rom du har. Da lager den en vaskeliste for uka, uten vaskehjelp, og foreslår én oppgave om gangen.</p><button class="btn glo block mt2" data-a="houseSetup">${ic('house')} Sett opp boligen</button></section>`}
 
+      ${Sesong.section()}
+
       <div class="section-h"><h2>Vedlikehold</h2></div>
       <section class="card card-tight">${due.length ? `<p class="faint" style="font-size:.86rem;padding:2px 2px 6px">Ta det når det passer. Her er de to neste.</p><div class="list">${due.slice(0, 2).map(dueRow).join('')}</div>${due.length > 2 ? `<details class="more"><summary class="tune-btn">Vis resten ${ic('down')}</summary><div class="list">${due.slice(2).map(dueRow).join('')}</div></details>` : ''}` : '<p class="empty">Alt vedlikehold er à jour.</p>'}
         ${later.length ? `<details class="more"><summary class="tune-btn">Kommer senere (${later.length}) ${ic('down')}</summary><div class="list">${later.map(laterRow).join('')}</div></details>` : ''}</section>

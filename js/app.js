@@ -112,7 +112,7 @@
     give(kind, hm, ref, label, o = {}) {
       const before = Store.level(Store.totalHm());
       Store.award(kind, hm, ref, label);
-      if (o.el) { const r = o.el.getBoundingClientRect(); UI.flyHm(hm, r.left + r.width / 2, r.top + 10); }
+      if (o.el && o.el.getBoundingClientRect) { const r = o.el.getBoundingClientRect(); UI.flyHm(hm, r.left + r.width / 2, r.top + 10); }
       Reward.after(before);
       return hm;
     },
@@ -347,11 +347,12 @@
           <button class="qbtn" data-a="startRun"><span class="qi fjord">${ic('timer')}</span><b>Intervallklokke</b><small>${(m => m ? E.sessionSummary(m) : 'Løpeprogrammet')(E.mainInterval())}</small></button>
           <button class="qbtn" data-a="houseExtra"><span class="qi mose">${ic('broom')}</span><b>Dagens husoppgave</b><small>+${DATA.HM.extra} hm</small></button>
         </div>
+        <button class="ig-entry mt2" data-a="igang"><span class="ig-ic">${ic('sparkle')}</span><span class="grow"><b>Bare hjelp meg i gang</b><small>Når noe står stille: gjør starten liten, og begynn i noen minutter</small></span>${ic('chev')}</button>
         <div class="eyebrow mt2">Vaner i dag</div>
         <div class="list mt">${s.habits.filter(h => h.on).map(h => { const on = (s.habitLog[t] || []).includes(h.id); return `<button class="li tap" data-a="habit" data-id="${h.id}"><span class="ck lyng ${on ? 'on' : ''}">${ic('check')}</span><span class="grow t">${esc(h.n)}</span></button>`; }).join('')}</div>`,
     });
     // lukk arket når en handling åpner noe nytt
-    $$('[data-a=weight],[data-a=startToday],[data-a=logWorkout],[data-a=startRun],[data-a=houseExtra]', sh.el).forEach(b => b.addEventListener('click', () => sh.close()));
+    $$('[data-a=weight],[data-a=startToday],[data-a=logWorkout],[data-a=startRun],[data-a=houseExtra],[data-a=igang]', sh.el).forEach(b => b.addEventListener('click', () => sh.close()));
     $$('[data-a=habit],[data-a=choice]', sh.el).forEach(b => b.addEventListener('click', () => setTimeout(() => { if (!sh.closed) { sh.close(); A.quick(); } }, 30)));
   };
 

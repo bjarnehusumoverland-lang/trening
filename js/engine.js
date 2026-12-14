@@ -520,6 +520,7 @@
       prs: prCount(), speedGain: (m => m ? Math.round((m.speed - (m.startSpeed || m.speed)) * 10) / 10 : 0)(mainInterval()),
       choices: s.choiceLog.length, constellations: constellationsDone().length, habBest,
       extras: extrasDone(), weights: s.weights.length, peaks: Store.level(Store.totalHm()).done,
+      igang: ((s.igang && s.igang.log) || []).filter(x => x.utfall && x.utfall !== 'ikke').length,
     };
   }
   function bestWeekStreak() {
@@ -539,7 +540,7 @@
     stjerne10: s => s.choices >= 10, stjernebilde: s => s.constellations >= 1, stjerne100: s => s.choices >= 100,
     vane7: s => s.habBest >= 7, vane30: s => s.habBest >= 30,
     hus7: s => s.extras >= 7, hus14: s => s.extras >= 14, hus28: s => s.extras >= 28, hus56: s => s.extras >= 56,
-    vekt10: s => s.weights >= 10, topp5: s => s.peaks >= 5, galdho: s => s.peaks >= DATA.PEAKS.length,
+    vekt10: s => s.weights >= 10, igang: s => s.igang >= 1, igang10: s => s.igang >= 10, topp5: s => s.peaks >= 5, galdho: s => s.peaks >= DATA.PEAKS.length,
   };
   function checkBadges() {
     const st = stats(); const got = []; const B = S().badges;
@@ -549,7 +550,7 @@
   }
   function badgeProgress(id) {
     const st = stats();
-    const m = { okt10: [st.workouts, 10], okt25: [st.workouts, 25], okt50: [st.workouts, 50], okt100: [st.workouts, 100], varde4: [st.bestStreak, 4], rekord10: [st.prs, 10], stjerne10: [st.choices, 10], stjerne100: [st.choices, 100], vane7: [st.habBest, 7], vane30: [st.habBest, 30], hus7: [st.extras, 7], hus14: [st.extras, 14], hus28: [st.extras, 28], hus56: [st.extras, 56], vekt10: [st.weights, 10], topp5: [st.peaks, 5] };
+    const m = { okt10: [st.workouts, 10], okt25: [st.workouts, 25], okt50: [st.workouts, 50], okt100: [st.workouts, 100], varde4: [st.bestStreak, 4], rekord10: [st.prs, 10], stjerne10: [st.choices, 10], stjerne100: [st.choices, 100], vane7: [st.habBest, 7], vane30: [st.habBest, 30], hus7: [st.extras, 7], hus14: [st.extras, 14], hus28: [st.extras, 28], hus56: [st.extras, 56], vekt10: [st.weights, 10], topp5: [st.peaks, 5], igang10: [st.igang, 10] };
     return m[id] || null;
   }
 

@@ -71,6 +71,7 @@
         ${App.tuneOpen ? (o.place === 'home' ? seg('equip', [['db', 'Benk og manualer'], ['bw', 'Kroppsvekt']]) : '') + seg('kind', [['auto', 'La appen velge'], ['styrke', 'Styrke'], ['lop', 'Løping']]) : ''}
       </div>
       <div class="btn-row"><button class="btn glo" data-a="startSug">${ic('play')} Start økta</button><button class="icon-btn" style="width:52px;height:52px" data-a="shuffle" aria-label="Nytt forslag">${ic('shuffle')}</button></div>
+      <button class="ig-hint" data-a="igang" data-kind="okt">${ic('sparkle')}<span>Tungt å komme i gang? <b>Bare hjelp meg i gang</b></span></button>
       <div class="flex mt space"><button class="link-btn" data-a="tuneMore">${App.tuneOpen ? 'Færre valg' : 'Utstyr og type'} ${ic(App.tuneOpen ? 'down' : 'chev')}</button>${isRun ? (E.runProg().sessions.length > 1 ? '<button class="link-btn" data-a="pickRunToday">Annen løpeøkt</button>' : '') : `<button class="link-btn" data-a="pickProgToday">${sug.program ? 'Annet program' : 'Velg program'}</button>`}</div>
     </section>`;
   }
@@ -112,6 +113,7 @@
         <h3>${esc(ex.n)}</h3>
         <div class="progress-mini mt"><div class="bar"><i style="width:${next ? (n / next * 100) : 100}%"></i></div><span>${next ? n + ' av ' + next + ' til «' + ({ 7: 'Sju små løft', 14: 'God flyt', 28: 'Hjemmebane', 56: 'Ordensmester' })[next] + '»' : 'Ordensmester!'}</span></div>
         <div class="btn-row">${log.done ? `<button class="btn ghost small" data-a="houseExtra">Angre</button>` : `<button class="btn mose" data-a="houseExtra">${ic('check')} Gjort</button><button class="btn soft" data-a="extraSwap">${ic('swap')} Bytt</button>`}</div>
+        ${log.done ? '' : `<button class="ig-hint" data-a="igang" data-kind="extra">${ic('sparkle')}<span>Står det stille? <b>Hjelp meg i gang</b></span></button>`}
       </section>
       <section class="card card-tight"><div class="eyebrow" style="margin-bottom:10px">Daglige rutiner</div><div class="routines">${routines}</div></section>
       ${H.setup ? (cl.today.length || cl.earlier.length ? `<section class="card card-tight"><div class="eyebrow" style="margin:2px 0 2px">Vask i dag</div><div class="list">${cl.today.map(cleanRow).join('')}${cl.earlier.length ? `<div class="s faint" style="padding:10px 2px 0;font-size:.82rem">Fra tidligere i uka, når det passer:</div>${cl.earlier.slice(0, 3).map(cleanRow).join('')}` : ''}</div></section>` : `<section class="card card-tight"><div class="flex"><span class="ck on">${ic('check')}</span><span class="grow muted">Ingen vask på planen i dag.</span></div></section>`)

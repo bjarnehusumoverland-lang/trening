@@ -29,7 +29,8 @@
         <div class="flex space"><span class="eyebrow">Ca. 10 minutter · +${DATA.HM.extra} hm</span>${today.done ? `<span class="pill mose">${ic('check')} Gjort</span>` : ''}</div>
         <h3>${esc(today.n)}</h3>
         <div class="progress-mini mt"><div class="bar"><i style="width:${next ? n / next * 100 : 100}%"></i></div><span>${n} gjort totalt${next ? ' · neste merke ved ' + next : ''}</span></div>
-        <div class="btn-row">${today.done ? `<button class="btn ghost small" data-a="houseExtra">Angre</button>` : `<button class="btn mose" data-a="houseExtra">${ic('check')} Gjort</button><button class="btn soft" data-a="extraSwap">${ic('swap')} Bytt</button>`}</div></section>
+        <div class="btn-row">${today.done ? `<button class="btn ghost small" data-a="houseExtra">Angre</button>` : `<button class="btn mose" data-a="houseExtra">${ic('check')} Gjort</button><button class="btn soft" data-a="extraSwap">${ic('swap')} Bytt</button>`}</div>
+        ${today.done ? '' : `<button class="ig-hint" data-a="igang" data-kind="extra">${ic('sparkle')}<span>Står det stille? <b>Hjelp meg i gang</b></span></button>`}</section>
         <section class="card card-tight"><div class="eyebrow" style="margin:2px 0 4px">Ukas ekstraoppgaver</div><div class="list">${ex.map((x, i) => `<div class="li ${x.done ? 'done' : ''}" style="min-height:46px;padding:8px 2px"><span class="pill ${i === dw ? 'mose' : ''}" style="min-width:34px;justify-content:center">${D.DAYS_S[i]}</span><span class="grow t" style="font-weight:${i === dw ? 600 : 500};font-size:.94rem">${esc(x.n)}</span>${x.done ? `<span style="color:var(--mose)">${ic('check')}</span>` : ''}</div>`).join('')}</div></section>`; })()}
 
       <div class="section-h"><h2>Daglige rutiner</h2><button class="link" data-a="editRoutines">Endre</button></div>

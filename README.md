@@ -23,6 +23,7 @@ Alt du gjør, gir **høydemeter**. Høydemeterne tar deg opp en rute med 19 nors
 | **Husplanen** | Én liten ting hjemme om dagen (fra en rotasjon på åtte uker). Når den er gjort, kan du ta én til som bonus fra vaskelista, én om gangen, uten at appen viser hvor mange som gjenstår. Du oppgir rommene du har (12 romtyper), og appen lager en vaskeliste for uka uten frist per dag, med valgfri fast dag per oppgave. Daglige rutiner og vedlikehold ligger også her. Planen forutsetter ingen vaskehjelp. |
 | **Tips og utstyr** | Alle 79 husoppgavene har korte steg, ett tips som sparer tid og en liste over utstyret du trenger. Utstyr du mangler, legger du på handlelista med ett trykk, og du kan merke det du allerede har. |
 | **Handleliste** | Egen fane i Hjem. Du skriver inn varer fortløpende, får forslag fra det du ofte kjøper og kan dele lista. Når du krysser av utstyr fra tipsene som kjøpt, husker appen at du har det. |
+| **Årshjul for innkjøp** | 27 forslag til det som er lurt å kjøpe før det trengs i Norge, med en kort grunn og en frist: strøsand, isskrape og brodder før vinteren, røykvarslerbatterier til 1. desember, flåttfjerner om våren, vimpler til 17. mai, solkrem om sommeren og mye mer. Forslagene vises på handlelista når det er tid, kan legges til med ett trykk eller skjules for sesongen, og hele året kan ses i «Hele året». |
 | **Vekt** | Registrering med to trykk, en graf med snitt for sju dager, valgfri målvekt og trend per uke. |
 | **Statistikk** | Økter per uke, muskelbalanse, rekorder og vaner. |
 
@@ -68,6 +69,7 @@ js/igang.js           «Bare hjelp meg i gang»
 js/handle.js          handlelista og tipsarket
 js/mikro.js           mellom møter: øvelser, forslag og stille timer
 js/data-tips.js       tips og utstyr til husoppgavene
+js/data-sesong.js     årshjulet for innkjøp
 js/player.js          aktiv økt og intervallklokke
 js/onb.js             velkomst
 sw.js                 frakoblet bruk

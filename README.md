@@ -16,6 +16,7 @@ Alt du gjør, gir **høydemeter**. Høydemeterne tar deg opp en rute med 19 nors
 | **Aktiv økt** | En animert figur viser hver øvelse. Du krysser av sett med ett trykk, og pausetiden starter av seg selv. Du kan bytte øvelse, og personlige rekorder oppdages automatisk. |
 | **Løping** | En intervallklokke med 4 × 4 som standard, nedtelling, lyd, vibrasjon og skjermlås. Farten øker med 0,2 km/t når du klarer alle dragene. Du får også rolig tur, tempokalkulator og en graf over fart. |
 | **Belønning** | Høydemeter, 19 topper og 19 ting å bygge, ukevarder, stjernebilder, 22 merker og feiringer når du når noe. |
+| **Bare hjelp meg i gang** | Etter mønster fra Stein for stein. Du velger det du utsetter, og dagens økt og husoppgave ligger klare. Så gjør du starten mye mindre, legger merke til det du kjenner og avtaler 2, 5 eller 10 minutter. Etterpå ser du hva som faktisk skjedde. Appen husker starten og følelsen til neste gang, og du får +10 hm når du kommer i gang. |
 | **Gode valg** | Ett trykk når du dropper usunn snacks, unngår sen kveldsmat eller velger vann. Du kan legge til dine egne. |
 | **Husplanen** | Du oppgir rommene du har (12 romtyper). Appen lager en vaskeplan som fordeler jevnt utover uka, med valgfri fast dag per oppgave. Du får også én ekstraoppgave om dagen fra en rotasjon på åtte uker, daglige rutiner og vedlikehold hver måned og hvert kvartal. Planen forutsetter ingen vaskehjelp. |
 | **Vekt** | Registrering med to trykk, en graf med snitt for sju dager, valgfri målvekt og trend per uke. |
@@ -58,6 +59,7 @@ js/ui.js              ark, varsler, lyd, diagrammer
 js/app.js             navigasjon, belønninger, feiringer, felles ark
 js/view-*.js          fanene I dag, Trening, Hjem og Fremgang
 js/editors.js         øvelsesbibliotek, programbygger og løpeprogram
+js/igang.js           «Bare hjelp meg i gang»
 js/player.js          aktiv økt og intervallklokke
 js/onb.js             velkomst
 sw.js                 frakoblet bruk

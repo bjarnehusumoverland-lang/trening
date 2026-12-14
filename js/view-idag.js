@@ -184,6 +184,7 @@
     weight: { ic: 'scale', t: () => 'Vekta registrert' },
     igang: { ic: 'clock', t: n => n === 1 ? 'Du kom i gang med noe' : 'Kom i gang ' + n + ' ganger' },
     mikro: { ic: 'clock', t: n => n === 1 ? 'Pause mellom møter' : n + ' pauser mellom møter' },
+    sesong: { ic: 'calendar', t: (n, es) => n === 1 ? es[0].label : (es.some(e => /^Ferdig/.test(e.label)) ? 'Sesongprosjekt ferdig' : n + ' steg i sesongprosjekter') },
   };
   function soFar() {
     const t = D.today();
@@ -222,6 +223,7 @@
       ${smallThing()}
       <div style="height:12px"></div>
       ${routines()}${S().house.routines.length ? '<div style="height:12px"></div>' : ''}
+      ${(c => c ? c + '<div style="height:12px"></div>' : '')(Sesong.todayCard())}
       ${soFar()}`;
   };
 

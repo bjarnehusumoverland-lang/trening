@@ -1,5 +1,5 @@
 /* Driv – service worker: appen virker uten nett. Bytt VERSION når filene endres. */
-const VERSION = 'driv-v5';
+const VERSION = 'driv-v6';
 const CORE = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css', 'icons/icon.svg', 'icons/icon-192.png', 'icons/apple-touch-icon.png',
   'js/data-ovelser.js', 'js/data-hjem.js', 'js/data-belonning.js', 'js/data-lop.js', 'js/editors.js', 'js/igang.js', 'js/icons.js', 'js/avatar.js', 'js/figure.js', 'js/store.js',

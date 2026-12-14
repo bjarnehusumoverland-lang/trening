@@ -723,3 +723,13 @@ p { margin: 0; }
 @keyframes bob2 { 0%, 100% { transform: none; } 50% { transform: translateY(-.8px); } }
 .scene .cheer-me, .peak-art .cheer-me { animation: hop .9s cubic-bezier(.3, .7, .4, 1) .8s 3; }
 @keyframes hop { 0%, 100% { transform: none; } 40% { transform: translateY(-7px); } }
+.hm-tag { font-size: .86rem; font-weight: 600; color: var(--glo-dyp); white-space: nowrap; }
+:root[data-theme="dark"] .hm-tag { color: var(--gull); }
+.so-far .li.slim { min-height: 44px; }
+.days7 { display: flex; gap: 4px; margin-top: 5px; }
+.days7 i { width: 7px; height: 7px; border-radius: 50%; background: var(--line-2); }
+.days7 i.on { background: var(--mose); }
+.days7 i.t { box-shadow: 0 0 0 1.5px var(--kort), 0 0 0 2.6px var(--line-2); }
+.cons-now { display: flex; align-items: center; gap: 14px; padding: 4px 2px 10px; border-bottom: 1px solid var(--line); margin-bottom: 2px; }
+.cons-now .cons { width: 96px; flex: none; padding: 6px; }
+.cons-now .cons svg { height: 54px; }

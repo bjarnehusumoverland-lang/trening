@@ -8,7 +8,7 @@ Alt du gjør, gir **høydemeter**. Høydemeterne tar deg opp en rute med 19 nors
 
 | Del | Innhold |
 |---|---|
-| **I dag** | Fjellheimen, ukevarden, dagens øktforslag med begrunnelse, hurtiglogging, vaner og dagens husoppgaver. |
+| **I dag** | Bevisst kort: fjellheimen og ukevarden, dagens økt, én liten ting hjemme og «Så langt i dag», som samler det du allerede har gjort. «Logg noe» åpner resten. Vaner, gode valg og vekt ligger under Fremgang, og vaskeplanen og rutinene i Husplanen. |
 | **Smart øktforslag** | Du velger kort eller lang økt, hjemme eller senter, og benk og manualer eller kroppsvekt. Appen ser på de to siste ukene, prioriterer muskelgruppene som trenger det mest og gir hviletid til dem som ble trent nylig. Den veksler mellom styrke og løping, og roterer Dag 1 og Dag 2 når du er på senteret. |
 | **Egne programmer** | Du bygger egne styrkeprogrammer fra et bibliotek på 70 øvelser, med søk og filter på utstyr (kroppsvekt, manualer og benk, senter) og muskelgruppe. Du kan også la appen lage et balansert utkast. Programmene kan inngå i rotasjonen i dagens forslag. Dag 1 og Dag 2 kan endres, kopieres og tilbakestilles. |
 | **Løpeprogram** | Du velger et ferdig løpeprogram eller lager ditt eget med intervaller, terskel, rolig tur, langtur og gå/løp, på mølle eller ute. Appen foreslår neste økt i rotasjon, unngår to harde økter på rad og velger mølle eller ute etter hvor du er. Hver økttype øker på sin måte: fart, drag, lengde eller trinn. |
@@ -18,7 +18,7 @@ Alt du gjør, gir **høydemeter**. Høydemeterne tar deg opp en rute med 19 nors
 | **Løping** | En intervallklokke med 4 × 4 som standard, nedtelling, lyd, vibrasjon og skjermlås. Farten øker med 0,2 km/t når du klarer alle dragene. Du får også rolig tur, tempokalkulator og en graf over fart. |
 | **Belønning** | Høydemeter, 19 topper og 19 ting å bygge, ukevarder, stjernebilder, 22 merker og feiringer når du når noe. |
 | **Bare hjelp meg i gang** | Etter mønster fra Stein for stein. Du velger det du utsetter, og dagens økt og husoppgave ligger klare. Så gjør du starten mye mindre, legger merke til det du kjenner og avtaler 2, 5 eller 10 minutter. Etterpå ser du hva som faktisk skjedde. Appen husker starten og følelsen til neste gang, og du får +10 hm når du kommer i gang. |
-| **Gode valg** | Ett trykk når du dropper usunn snacks, unngår sen kveldsmat eller velger vann. Du kan legge til dine egne. |
+| **Vaner og gode valg** | Egen fane under Fremgang. Dagens vaner med prikker for de siste sju dagene og rekker, og gode valg (droppet snacks, ingen sen kveldsmat, vann i stedet for brus) som tenner stjerner i månedens stjernebilde. Du kan legge til dine egne. |
 | **Husplanen** | Du oppgir rommene du har (12 romtyper). Appen lager en vaskeplan som fordeler jevnt utover uka, med valgfri fast dag per oppgave. Du får også én ekstraoppgave om dagen fra en rotasjon på åtte uker, daglige rutiner og vedlikehold hver måned og hvert kvartal. Planen forutsetter ingen vaskehjelp. |
 | **Vekt** | Registrering med to trykk, en graf med snitt for sju dager, valgfri målvekt og trend per uke. |
 | **Statistikk** | Økter per uke, muskelbalanse, rekorder og vaner. |

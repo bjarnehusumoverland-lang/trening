@@ -34,6 +34,8 @@
         ${!isRun ? `<div class="tune-row">${sug.program ? '<button class="tune-btn" data-a="variation">Variert økt i stedet</button>' : '<button class="tune-btn" data-a="saveProgram">' + ic('plus') + ' Lagre som program</button>'}<button class="tune-btn" data-a="shuffle">${ic('shuffle')} Nytt forslag</button></div>` : ''}
         <div class="btn-row"><button class="btn glo" data-a="startSug">${ic('play')} Start</button></div>
       </section>
+      <div class="section-h"><h2>Mellom møter</h2></div>
+      <section class="card session">${Mikro.card()}</section>
       <div class="section-h"><h2>Programmene dine</h2><button class="link" data-a="newProgram">Nytt</button></div>
       <section class="card card-tight"><div class="list">
         ${progs.map(p => `<button class="li tap" data-a="program" data-id="${p.id}" style="width:100%;text-align:left"><span class="grow"><span class="t" style="display:block">${esc(p.name)}</span><span class="s">${p.place === 'home' ? 'Hjemme' : 'Senter'} · ${p.items.length} øvelser · ca. ${E.programEst(p)} min · ${lastOf(p.id)}</span></span>${sug.src === p.id ? '<span class="pill glo">Neste</span>' : p.rotate === false ? '<span class="pill">Utenfor forslag</span>' : ''}${ic('chev')}</button>`).join('')}

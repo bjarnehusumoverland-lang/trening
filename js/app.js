@@ -2,7 +2,7 @@
 (function () {
   const { esc, $, $$ } = UI;
   const App = window.App = {
-    tab: 'idag', sub: { trening: 'okt', fremgang: 'samling' }, sug: null, showExtra: false,
+    tab: 'idag', sub: { trening: 'okt', fremgang: 'samling', hjem: 'plan' }, sug: null, showExtra: false,
     lib: 'alle', logFilter: 'alle', wRange: 90, tuneOpen: false,
   };
   const A = window.A = {};
@@ -343,18 +343,20 @@
         <div class="qgroup"><div class="eyebrow">Kropp og trening</div><div class="list">
           <button class="qrow" data-a="weight">${ic('scale')}<span class="grow"><span class="t">Vekt</span></span><span class="add">${ic('plus')}</span></button>
           <button class="qrow" data-a="startToday">${ic('play')}<span class="grow"><span class="t">Start dagens økt</span></span>${ic('chev')}</button>
+          <button class="qrow" data-a="mikro">${ic('clock')}<span class="grow"><span class="t">Mellom møter</span><span class="s">2–10 minutter, stående og uten svette</span></span>${ic('chev')}</button>
           <button class="qrow" data-a="logWorkout">${ic('stone')}<span class="grow"><span class="t">Økt gjort uten appen</span></span><span class="add">${ic('plus')}</span></button>
           <button class="qrow" data-a="startRun">${ic('timer')}<span class="grow"><span class="t">Intervallklokke</span><span class="s">${(m => m ? esc(E.sessionSummary(m)) : 'Løpeprogrammet')(E.mainInterval())}</span></span>${ic('chev')}</button>
         </div></div>
         <div class="qgroup"><div class="eyebrow">Hjemme</div><div class="list">
           <button class="qrow" data-a="houseExtra">${ic('broom')}<span class="grow"><span class="t">Dagens ekstraoppgave er gjort</span></span>${(s.house.extraLog[t] || {}).done ? `<span class="meta" style="color:var(--mose)">${ic('check')} Gjort</span>` : `<span class="add">${ic('plus')}</span>`}</button>
+          <button class="qrow" data-a="go" data-tab="hjem" data-sub="shop">${ic('list')}<span class="grow"><span class="t">Handleliste</span>${Shop.open().length ? `<span class="s">${Shop.open().length} ${Shop.open().length === 1 ? 'vare' : 'varer'} på lista</span>` : ''}</span>${ic('chev')}</button>
           <button class="qrow" data-a="igang">${ic('clock')}<span class="grow"><span class="t">Bare hjelp meg i gang</span><span class="s">Gjør starten liten, og begynn i noen minutter</span></span>${ic('chev')}</button>
         </div></div>
         <div class="qgroup"><div class="eyebrow">Vaner i dag</div>
         <div class="list">${s.habits.filter(h => h.on).map(h => { const on = (s.habitLog[t] || []).includes(h.id); return `<button class="li tap slim" data-a="habit" data-id="${h.id}"><span class="ck ${on ? 'on' : ''}">${ic('check')}</span><span class="grow t">${esc(h.n)}</span></button>`; }).join('')}</div></div>`,
     });
     // lukk arket når en handling åpner noe nytt
-    $$('[data-a=weight],[data-a=startToday],[data-a=logWorkout],[data-a=startRun],[data-a=houseExtra],[data-a=igang]', sh.el).forEach(b => b.addEventListener('click', () => sh.close()));
+    $$('[data-a=weight],[data-a=startToday],[data-a=logWorkout],[data-a=startRun],[data-a=houseExtra],[data-a=igang],[data-a=go],[data-a=mikro]', sh.el).forEach(b => b.addEventListener('click', () => sh.close()));
     $$('[data-a=habit],[data-a=choice]', sh.el).forEach(b => b.addEventListener('click', () => setTimeout(() => { if (!sh.closed) { sh.close(); A.quick(); } }, 30)));
   };
 
@@ -362,6 +364,7 @@
   A.settings = () => {
     const s = S(); const p = s.profile;
     const sh = UI.sheet({ title: 'Deg og appen', body: '' });
+    if (p.microToday == null) p.microToday = true;
     const draw = () => {
       sh.set(`
         <button class="av-row" data-x="avatar">${Avatar.portrait()}<span class="grow"><b>Avataren din</b><small>${Avatar.saved() ? 'Gjør øvelsene og følger deg i appen' : 'Lag din egen. Den gjør øvelsene med deg.'}</small></span>${ic('chev')}</button>
@@ -370,6 +373,7 @@
           <div class="setting"><div><div class="t">Økter i uka</div><div class="s">Så mange steiner har ukevarden</div></div>${UI.stepper('goal', p.weeklyGoal, { min: 1, max: 7 })}</div>
           <div class="setting"><div><div class="t">Løpeøkter i uka</div><div class="s">Appen sørger for at de kommer med</div></div>${UI.stepper('rungoal', p.runGoal, { min: 0, max: 5 })}</div>
           <div class="setting"><div><div class="t">Manualsteg</div><div class="s">Hvor mye manualene øker per hakk</div></div>${UI.stepper('dbstep', p.dbStep, { step: 0.5, dec: 1, min: 0.5, max: 5, unit: 'kg' })}</div>
+          <div class="setting"><div><div class="t">Mellom møter på I dag</div><div class="s">Et lite forslag på hverdager i arbeidstida</div></div><button class="switch ${p.microToday !== false ? 'on' : ''}" data-sw="microToday" aria-label="Mellom møter på I dag"></button></div>
           <div class="setting"><div><div class="t">Benken kan stilles på skrå</div><div class="s">Gir skråbenkpress i hjemmeøkter</div></div><button class="switch ${p.incline ? 'on' : ''}" data-sw="incline" aria-label="Skråbenk"></button></div>
           <div class="setting"><div><div class="t">Målvekt</div><div class="s">Valgfritt, vises som linje i grafen</div></div>${UI.stepper('tw', p.targetWeight, { step: 0.5, dec: 1, min: 30, max: 250, unit: 'kg', data: 'data-start="' + ((s.weights.slice().sort((a, b) => a.d < b.d ? -1 : 1).pop() || {}).kg || 80) + '"' })}</div>
         </div>

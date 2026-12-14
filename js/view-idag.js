@@ -133,7 +133,7 @@
     if (!mainDone) {
       return `<section class="card extra">
         <div class="eyebrow">Én liten ting hjemme · ca. 10 min</div>
-        <h3>${esc(ex.n)}</h3>
+        <h3>${esc(ex.n)}</h3>${Tips.link('extra', E.extraIndex(t))}
         <div class="btn-row"><button class="btn mose" data-a="houseExtra">${ic('check')} Gjort</button><button class="btn soft" data-a="extraSwap">${ic('swap')} Bytt</button></div>
         <div class="tune-row">${homeLink}<button class="tune-btn" data-a="igang" data-kind="extra">Hjelp meg i gang</button></div>
       </section>`;
@@ -141,7 +141,7 @@
     if (cur) {
       return `<section class="card extra bonus">
         <div class="flex space"><span class="eyebrow">Bonus · ca. ${cur.min} min</span><span class="hm-tag num">+${DATA.HM.clean} hm</span></div>
-        <h3>${esc(cur.name)}</h3><p class="faint" style="font-size:.9rem">${esc(cur.room.name)}</p>
+        <h3>${esc(cur.name)}</h3><p class="faint" style="font-size:.9rem">${esc(cur.room.name)}</p>${Tips.link('clean', cur.task, cur.room.name + ' · ca. ' + cur.min + ' min')}
         <div class="btn-row"><button class="btn mose" data-a="bonusDone" data-key="${cur.key}">${ic('check')} Gjort</button><button class="btn soft" data-a="bonusSwap">${ic('swap')} Bytt</button></div>
         <div class="tune-row"><button class="tune-btn" data-a="bonusSkip">Ikke nå</button><button class="tune-btn" data-a="igang" data-kind="clean">Hjelp meg i gang</button></div>
       </section>`;
@@ -183,6 +183,7 @@
     maint: { ic: 'house', t: n => n === 1 ? 'Vedlikehold' : n + ' ting vedlikeholdt' },
     weight: { ic: 'scale', t: () => 'Vekta registrert' },
     igang: { ic: 'clock', t: n => n === 1 ? 'Du kom i gang med noe' : 'Kom i gang ' + n + ' ganger' },
+    mikro: { ic: 'clock', t: n => n === 1 ? 'Pause mellom møter' : n + ' pauser mellom møter' },
   };
   function soFar() {
     const t = D.today();
@@ -191,10 +192,10 @@
     es.forEach(e => {
       const k = e.k === 'habits' ? 'habit' : e.k; const key = k === 'workout' ? 'w:' + e.ref : k;
       if (!by[key]) { by[key] = { k, es: [], n: 0, hm: 0 }; groups.push(by[key]); }
-      by[key].hm += e.hm; if (e.k !== 'habits') { by[key].n++; by[key].es.push(e); }
+      by[key].hm += e.hm; by[key].last = e.ts; if (e.k !== 'habits') { by[key].n++; by[key].es.push(e); }
     });
     const total = es.reduce((a, e) => a + e.hm, 0);
-    const rows = groups.filter(g => g.n || g.hm).map(g => {
+    const rows = groups.filter(g => g.n || g.hm).sort((a, b) => b.last - a.last).map(g => {
       const K = KIND[g.k] || { ic: 'check' };
       const w = g.k === 'workout' ? S().workouts.find(x => x.id === g.es[0].ref) : null;
       const txt = g.k === 'workout' ? esc(g.es[0].label || 'Økt') + (w && w.dur ? ' · ' + w.dur + ' min' : '') : esc(K.t ? K.t(g.n, g.es) : g.k);
@@ -217,6 +218,7 @@
       ${!Avatar.saved() && !S().avatarLater ? `<section class="card card-tight mb"><div class="av-invite"><button class="av-invite grow" data-a="avatar">${Avatar.portrait()}<span class="grow"><b>Lag avataren din</b><small>Den gjør øvelsene sammen med deg og går opp fjellet ditt.</small></span></button><button class="icon-btn" data-a="avLater" aria-label="Ikke nå">${ic('x')}</button></div></section>` : ''}
       ${sessionCard()}
       <div style="height:12px"></div>
+      ${(c => c ? c + '<div style="height:12px"></div>' : '')(Mikro.todayCard())}
       ${smallThing()}
       <div style="height:12px"></div>
       ${routines()}${S().house.routines.length ? '<div style="height:12px"></div>' : ''}

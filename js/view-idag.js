@@ -150,7 +150,7 @@
     return `<section class="card extra done">
         <div class="flex space"><span class="eyebrow">Én liten ting hjemme</span><span class="pill mose">${ic('check')} Gjort</span></div>
         <h3>${esc(ex.n)}</h3>
-        <p class="faint" style="font-size:.9rem">${B.n ? 'Pluss ' + (B.n === 1 ? 'én bonus' : B.n + ' bonuser') + ' i dag. Det holder lenge.' : 'Det holder fint for i dag.'}</p>
+        ${(also => also.length ? `<div class="also-done"><div class="lbl">Også gjort i dag</div>${also.map(n => `<div class="also-row">${ic('check')}<span>${esc(n)}</span></div>`).join('')}</div><p class="faint" style="font-size:.9rem;margin-top:6px">Det holder lenge.</p>` : '<p class="faint" style="font-size:.9rem">Det holder fint for i dag.</p>')([...new Set(S().ledger.filter(e => e.d === t && e.k === 'clean').map(App.doneName))])}
         ${more ? `<button class="btn soft block mt" data-a="bonusTake">${ic('plus')} Ta én til som bonus</button>` : H.setup ? `<p class="faint" style="font-size:.86rem;margin-top:6px">Vaskelista for uka er tom.</p>` : ''}
         <div class="tune-row"><button class="tune-btn" data-a="houseExtra">Angre</button>${homeLink}</div>
       </section>`;
@@ -172,43 +172,81 @@
       </section>`;
   }
 
-  // Det du allerede har gjort i dag, samlet per slag. En liste over det som er gjort, ikke det som gjenstår.
+  // ---------- det du har gjort: i dag og denne uka ----------
+  // Navnet på det som ble gjort. Eldre oppføringer uten navn får det fra referansen (rom, oppgave, vane …).
+  function nameOf(e) {
+    const p = (e.ref || '').split(':');
+    if (e.k === 'clean') { const room = S().house.rooms.find(r => r.id === p[1]); const task = DATA.CLEAN[p[2]]; return (task ? task.n : 'Vaskeoppgave') + (room ? ' · ' + room.name : ''); }
+    if (e.k === 'routine') { const r = S().house.routines.find(x => x.id === p[2]); return r ? r.n : 'Daglig rutine'; }
+    if (e.k === 'habit') { const h = S().habits.find(x => x.id === p[2]); return h ? h.n : 'Vane'; }
+    if (e.k === 'maint') { const m = DATA.MAINT.find(x => x.id === p[1]); return m ? m.n : 'Vedlikehold'; }
+    if (e.k === 'sesong') return (e.label || 'Sesongprosjekt').replace(/^Ferdig: /, '');
+    return e.label || '';
+  }
+  App.doneName = nameOf;
   const KIND = {
-    workout: { ic: 'stone' }, week: { ic: 'cairn', t: () => 'Full ukevarde' }, start: { ic: 'peak', t: () => 'Du startet Driv' },
-    choice: { ic: 'star', t: (n, es) => n === 1 ? es[0].label : n + ' gode valg' },
-    habit: { ic: 'leaf', t: (n, es) => { if (n !== 1) return n + ' vaner'; const id = (es[0].ref || '').split(':')[2]; const h = S().habits.find(x => x.id === id); return h ? h.n : 'Én vane'; } },
-    extra: { ic: 'broom', t: (n, es) => es[0].label || 'Dagens lille ting' },
-    routine: { ic: 'check', t: n => n === 1 ? 'Én daglig rutine' : n + ' daglige rutiner' },
-    clean: { ic: 'broom', t: n => n === 1 ? 'Én vaskeoppgave' : n + ' vaskeoppgaver' },
-    maint: { ic: 'house', t: n => n === 1 ? 'Vedlikehold' : n + ' ting vedlikeholdt' },
-    weight: { ic: 'scale', t: () => 'Vekta registrert' },
-    igang: { ic: 'clock', t: n => n === 1 ? 'Du kom i gang med noe' : 'Kom i gang ' + n + ' ganger' },
-    mikro: { ic: 'clock', t: n => n === 1 ? 'Pause mellom møter' : n + ' pauser mellom møter' },
-    sesong: { ic: 'calendar', t: (n, es) => n === 1 ? es[0].label : (es.some(e => /^Ferdig/.test(e.label)) ? 'Sesongprosjekt ferdig' : n + ' steg i sesongprosjekter') },
+    workout: { ic: 'stone', one: 'Økt', many: n => n + ' økter' },
+    week: { ic: 'cairn', one: 'Full ukevarde', many: n => n + ' fulle ukevarder', plain: true },
+    start: { ic: 'peak', one: 'Du startet Driv', plain: true },
+    sesong: { ic: 'calendar', many: n => n + ' steg i sesongprosjekter' },
+    extra: { ic: 'broom', one: 'Dagens lille ting', many: n => n + ' små ting hjemme' },
+    clean: { ic: 'broom', many: n => n + ' vaskeoppgaver' },
+    maint: { ic: 'house', many: n => n + ' ting vedlikeholdt' },
+    routine: { ic: 'check', many: n => n + ' daglige rutiner' },
+    habit: { ic: 'leaf', many: n => n + ' vaner' },
+    choice: { ic: 'star', many: n => n + ' gode valg' },
+    mikro: { ic: 'clock', one: 'Pause mellom møter', many: n => n + ' pauser mellom møter', plain: true },
+    weight: { ic: 'scale', one: 'Vekta registrert', many: n => 'Vekta registrert ' + n + ' ganger', plain: true },
+    igang: { ic: 'clock', one: 'Du kom i gang med noe', many: n => 'Kom i gang ' + n + ' ganger', plain: true },
   };
-  function soFar() {
-    const t = D.today();
-    const es = S().ledger.filter(e => e.d === t).sort((a, b) => a.ts - b.ts);
+  const ORDER = Object.keys(KIND);
+  // Samler oppføringene per slag. perWorkout: hver økt får sin egen linje (brukes for i dag).
+  function groupsOf(es, perWorkout) {
     const groups = []; const by = {};
     es.forEach(e => {
-      const k = e.k === 'habits' ? 'habit' : e.k; const key = k === 'workout' ? 'w:' + e.ref : k;
-      if (!by[key]) { by[key] = { k, es: [], n: 0, hm: 0 }; groups.push(by[key]); }
-      by[key].hm += e.hm; by[key].last = e.ts; if (e.k !== 'habits') { by[key].n++; by[key].es.push(e); }
+      const k = e.k === 'habits' ? 'habit' : e.k; const key = perWorkout && k === 'workout' ? 'w:' + e.ref : k;
+      if (!by[key]) { by[key] = { k, es: [], n: 0, hm: 0, last: 0 }; groups.push(by[key]); }
+      const g = by[key]; g.hm += e.hm; g.last = Math.max(g.last, e.ts);
+      if (e.k === 'habits') return; // bonusen for alle vanene teller bare i høydemeter
+      if (e.k === 'sesong' && /^ssf:/.test(e.ref || '')) { g.fin = true; g.es.push(e); return; }
+      g.n++; g.es.push(e);
     });
+    return groups.filter(g => g.n || g.hm || g.fin);
+  }
+  function doneRow(g, perWorkout) {
+    const K = KIND[g.k] || { ic: 'check', many: n => n + '' };
+    if (g.k === 'workout' && perWorkout) {
+      const w = S().workouts.find(x => x.id === g.es[0].ref);
+      return `<div class="li slim">${ic(w && w.type === 'lop' ? 'run' : K.ic, 'lead-ic')}<span class="grow t">${esc(g.es[0].label || 'Økt')}${w && w.dur ? ' · ' + w.dur + ' min' : ''}</span><span class="hm-tag num">+${g.hm}</span></div>`;
+    }
+    const ns = [...new Set(g.es.map(nameOf).filter(Boolean))];
+    const list = (a, max = 3) => a.slice(0, max).join(', ') + (a.length > max ? ' og ' + (a.length - max) + ' til' : '');
+    let t, s = '';
+    if (g.k === 'sesong') { t = ns.length === 1 ? ns[0] : K.many(g.n); s = ns.length === 1 ? (g.fin ? 'Ferdig' : g.n + ' steg') : list(ns); }
+    else if (K.plain || g.n <= 1) { t = g.n > 1 ? K.many(g.n) : (K.plain ? K.one : ns[0] || K.one || ''); }
+    else { t = K.many(g.n); s = list(ns); }
+    return `<div class="li slim${s ? ' two' : ''}">${ic(K.ic, 'lead-ic')}<span class="grow"><span class="t">${esc(t)}</span>${s ? `<span class="s">${esc(s)}</span>` : ''}</span><span class="hm-tag num">+${g.hm}</span></div>`;
+  }
+  App.doneGroups = groupsOf; App.doneRow = doneRow;
+
+  function soFar() {
+    const t = D.today(); const week = App.soFarWeek;
+    const from = week ? D.weekStart(t) : t;
+    const es = S().ledger.filter(e => e.d >= from && e.d <= t).sort((a, b) => a.ts - b.ts);
     const total = es.reduce((a, e) => a + e.hm, 0);
-    const rows = groups.filter(g => g.n || g.hm).sort((a, b) => b.last - a.last).map(g => {
-      const K = KIND[g.k] || { ic: 'check' };
-      const w = g.k === 'workout' ? S().workouts.find(x => x.id === g.es[0].ref) : null;
-      const txt = g.k === 'workout' ? esc(g.es[0].label || 'Økt') + (w && w.dur ? ' · ' + w.dur + ' min' : '') : esc(K.t ? K.t(g.n, g.es) : g.k);
-      return `<div class="li slim">${ic(w && w.type === 'lop' ? 'run' : K.ic, 'lead-ic')}<span class="grow t">${txt}</span><span class="hm-tag num">+${g.hm}</span></div>`;
-    });
+    const gs = groupsOf(es, !week);
+    const sorted = week ? gs.sort((a, b) => ORDER.indexOf(a.k) - ORDER.indexOf(b.k)) : gs.sort((a, b) => b.last - a.last);
+    const rows = sorted.map(g => doneRow(g, !week));
+    const max = week || App.soFarAll ? rows.length : 5;
     return `<section class="card card-tight so-far">
-        <div class="flex space" style="padding:2px 2px 4px"><span class="eyebrow">Så langt i dag</span>${total ? `<span class="hm-tag num">+${total} hm</span>` : ''}</div>
-        ${rows.length ? `<div class="list">${rows.slice(0, 5).join('')}</div>${rows.length > 5 ? `<p class="faint" style="font-size:.86rem;padding:4px 2px 0">og ${rows.length - 5} til</p>` : ''}`
-          : `<p class="faint" style="font-size:.92rem;padding:2px 2px 4px">Det du gjør i dag, samles her. Små ting teller også.</p>`}
+        <div class="flex space so-head"><div class="seg so-seg" role="tablist" aria-label="Vis"><button class="${week ? '' : 'on'}" data-a="soFarMode" data-v="dag" role="tab" aria-selected="${!week}">I dag</button><button class="${week ? 'on' : ''}" data-a="soFarMode" data-v="uke" role="tab" aria-selected="${!!week}">Denne uka</button></div>${total ? `<span class="hm-tag num">+${total} hm</span>` : ''}</div>
+        ${rows.length ? `<div class="list">${rows.slice(0, max).join('')}</div>${rows.length > max ? `<button class="tune-btn" style="padding:8px 2px 0" data-a="soFarAll">Vis alle (${rows.length}) ${ic('down')}</button>` : ''}`
+          : `<p class="faint" style="font-size:.92rem;padding:8px 2px 4px">${week ? 'Ingenting registrert ennå denne uka. Det du gjør, samles her.' : 'Det du gjør i dag, samles her. Små ting teller også.'}</p>`}
         <button class="btn soft block mt" data-a="quick">${ic('plus')} Logg noe</button>
       </section>`;
   }
+  A.soFarMode = el => { App.soFarWeek = el.dataset.v === 'uke'; App.render(); UI.haptic(6); };
+  A.soFarAll = () => { App.soFarAll = true; App.render(); };
 
   Views.idag = () => {
     const p = S().profile; const t = D.today();

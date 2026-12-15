@@ -29,8 +29,8 @@
     return `<header class="top"><div><div class="eyebrow">Uke ${D.weekNo(t)}</div><h1 class="display">Husplanen</h1></div><button class="avatar" data-a="houseSetup" aria-label="Min bolig">${ic('house')}</button></header>
       ${subnav()}
       ${(n => n.length ? `<button class="season-hint" data-a="go" data-tab="hjem" data-sub="shop">${ic(Shop.seasonIcon())}<span class="grow">Lurt å kjøpe nå: <b>${esc(n[0].n.toLowerCase())}</b>${n.length > 1 ? ' og ' + (n.length - 1) + ' til' : ''}</span>${ic('chev')}</button>` : '')(Shop.seasonNow())}
-      <section class="card"><div class="flex"><div style="position:relative">${UI.ring(doneExtra / 7, 74, 8, 'mose-ring')}<div style="position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-size:1.15rem" class="num">${doneExtra}</div></div>
-        <div class="grow"><div class="eyebrow">Denne uka</div><div style="font-family:var(--display);font-size:1.25rem;line-height:1.3;margin-top:2px">${doneExtra === 0 ? 'Ingen små ting ennå' : doneExtra === 1 ? 'Én liten ting gjort' : doneExtra + ' små ting gjort'}</div><div class="faint" style="font-size:.86rem">${doneClean ? 'Pluss ' + doneClean + ' fra vaskelista som bonus.' : 'Én liten ting om dagen holder. Resten er bonus.'}</div></div></div></section>
+      <section class="card"><button class="flex week-btn" data-a="homeWeek" style="width:100%;text-align:left"><div style="position:relative">${UI.ring(doneExtra / 7, 74, 8, 'mose-ring')}<div style="position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-size:1.15rem" class="num">${doneExtra}</div></div>
+        <div class="grow"><div class="eyebrow">Denne uka</div><div style="font-family:var(--display);font-size:1.25rem;line-height:1.3;margin-top:2px">${doneExtra === 0 ? 'Ingen små ting ennå' : doneExtra === 1 ? 'Én liten ting gjort' : doneExtra + ' små ting gjort'}</div><div class="faint" style="font-size:.86rem">${doneClean ? 'Pluss ' + doneClean + ' fra vaskelista som bonus.' : 'Én liten ting om dagen holder. Resten er bonus.'}</div><div class="tip-link" style="margin-top:2px">Se hva du har gjort ${ic('chev')}</div></div></button></section>
 
       <div class="section-h"><h2>I dag</h2></div>
       ${App.smallThing({ home: true })}
@@ -61,6 +61,23 @@
       <section class="card card-tight">${H.setup ? `<div class="chips">${Object.keys(counts).map(k => `<span class="pill">${counts[k]} ${esc(DATA.ROOMS[k].n.toLowerCase())}</span>`).join('')}</div>` : '<p class="faint">Ikke satt opp ennå.</p>'}</section>`;
   };
 
+  // Alt som er gjort hjemme denne uka, dag for dag. Bare dager med noe i, så det aldri blir en liste over det du ikke gjorde.
+  const HOME = ['extra', 'clean', 'maint', 'sesong', 'routine'];
+  A.homeWeek = () => {
+    const t = D.today(); const ws = D.weekStart(t);
+    const days = [];
+    for (let d = t; d >= ws; d = D.add(d, -1)) {
+      const es = S().ledger.filter(e => e.d === d && HOME.includes(e.k)).sort((a, b) => a.ts - b.ts);
+      if (es.length) days.push({ d, gs: App.doneGroups(es, false).sort((a, b) => HOME.indexOf(a.k) - HOME.indexOf(b.k)) });
+    }
+    const hm = S().ledger.filter(e => e.d >= ws && HOME.includes(e.k)).reduce((a, e) => a + e.hm, 0);
+    UI.sheet({
+      title: 'Denne uka hjemme',
+      body: days.length ? `<p class="muted">${hm ? '+' + hm + ' høydemeter fra hjemmet denne uka.' : ''}</p>
+        ${days.map(x => `<div class="lbl tips-lbl">${x.d === t ? 'I dag' : x.d === D.add(t, -1) ? 'I går' : D.pretty(x.d).replace(/^./, c => c.toUpperCase())}</div><div class="list">${x.gs.map(g => App.doneRow(g, false)).join('')}</div>`).join('')}`
+        : '<p class="muted">Ingenting registrert hjemme ennå denne uka. Én liten ting om dagen holder.</p>',
+    });
+  };
   A.maint = el => {
     const id = el.dataset.id; const H = S().house; const t = D.today();
     H.maintPrev = H.maintPrev || {}; if (H.maintLog[id]) H.maintPrev[id] = H.maintLog[id];

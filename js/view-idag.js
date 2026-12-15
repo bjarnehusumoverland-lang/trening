@@ -255,6 +255,7 @@
       ${hero()}
       <div style="height:12px"></div>
       ${!Avatar.saved() && !S().avatarLater ? `<section class="card card-tight mb"><div class="av-invite"><button class="av-invite grow" data-a="avatar">${Avatar.portrait()}<span class="grow"><b>Lag avataren din</b><small>Den gjør øvelsene sammen med deg og går opp fjellet ditt.</small></span></button><button class="icon-btn" data-a="avLater" aria-label="Ikke nå">${ic('x')}</button></div></section>` : ''}
+      ${(c => c ? c + '<div style="height:12px"></div>' : '')(Ukesum.todayCard())}
       ${sessionCard()}
       <div style="height:12px"></div>
       ${(c => c ? c + '<div style="height:12px"></div>' : '')(Mikro.todayCard())}

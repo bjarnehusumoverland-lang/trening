@@ -848,3 +848,15 @@ details.more[open] > summary .ic { transform: rotate(180deg); }
 .li.also-day .t { font-size: .88rem; font-weight: 500; color: var(--blekk-2); }
 .li.also-day .ic { width: 18px; height: 18px; }
 .also-tag { display: inline-block; margin-left: 8px; padding: 1px 7px; border-radius: 999px; font-size: .72rem; font-weight: 600; color: var(--mose); background: var(--mose-lys); vertical-align: 1px; }
+
+/* ---------- ukesoppsummering ---------- */
+.ws-sheet .list, .ws-sheet .ws-tip, .ws-sheet .tips-lbl { text-align: left; }
+.ws-head { margin-top: 2px; }
+.ws-kv { text-align: left; margin-top: 18px; }
+.ws-hl { align-items: flex-start; gap: 12px; padding: 12px 2px; }
+.ws-hl .lead-ic { margin-top: 1px; color: var(--mose); }
+.ws-hl .t { display: block; font-weight: 600; line-height: 1.35; }
+.ws-hl .s { display: block; font-size: .86rem; color: var(--blekk-3); line-height: 1.4; margin-top: 2px; }
+.ws-tip { margin-top: 18px; padding: 12px 14px; border-radius: var(--r-md); background: var(--papir-2); }
+.ws-tip .lbl { font-size: .8rem; font-weight: 600; color: var(--blekk-3); margin-bottom: 4px; }
+.ws-tip p { font-size: .95rem; line-height: 1.45; color: var(--blekk); }

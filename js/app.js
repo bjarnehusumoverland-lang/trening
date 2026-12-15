@@ -452,10 +452,11 @@
       }
       S().lastVisit = t; Store.save();
       Reward.after();
+      Ukesum.maybeShow();
     }
     // ny dag mens appen er åpen
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && S().lastVisit !== D.today()) { S().lastVisit = D.today(); App.sug = null; Store.save(); render(); }
+      if (document.visibilityState === 'visible' && S().lastVisit !== D.today()) { S().lastVisit = D.today(); App.sug = null; Store.save(); render(); Ukesum.maybeShow(); }
     });
     if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
   }

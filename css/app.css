@@ -842,3 +842,9 @@ details.more[open] > summary .ic { transform: rotate(180deg); }
 .also-row .ic { width: 16px; height: 16px; color: var(--mose); stroke-width: 2.4; flex: none; }
 .week-btn { align-items: center; }
 .week-btn .tip-link { pointer-events: none; }
+
+.li.also-day { min-height: 36px; padding: 2px 2px 8px; border-top: 0; margin-top: -6px; }
+.li.also-day .day-sp { width: 24px; flex: none; }
+.li.also-day .t { font-size: .88rem; font-weight: 500; color: var(--blekk-2); }
+.li.also-day .ic { width: 18px; height: 18px; }
+.also-tag { display: inline-block; margin-left: 8px; padding: 1px 7px; border-radius: 999px; font-size: .72rem; font-weight: 600; color: var(--mose); background: var(--mose-lys); vertical-align: 1px; }

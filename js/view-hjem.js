@@ -8,6 +8,16 @@
     return Array.from({ length: 7 }, (_, i) => { const d = D.add(ws, i); const idx = E.extraIndex(d); return { d, i: idx, n: DATA.EXTRA[idx].n, done: !!(H.extraLog[d] && H.extraLog[d].done) }; });
   }
 
+  // Det som ble gjort hjemme en dag i tillegg til dagens lille ting: bonusrunder, vedlikehold og sesongsteg.
+  const ALSO = { clean: 'bonus', maint: 'vedlikehold', sesong: 'sesong' };
+  function alsoDone(d) {
+    const seen = new Set(); const rows = [];
+    S().ledger.filter(e => e.d === d && ALSO[e.k] && !/^ssf:/.test(e.ref || '')).sort((a, b) => a.ts - b.ts).forEach(e => {
+      const n = App.doneName(e); const key = e.k + ':' + n; if (seen.has(key)) return; seen.add(key);
+      rows.push(`<div class="li also-day"><span class="day-sp"></span><span class="grow t">${esc(n)}<span class="also-tag">${ALSO[e.k]}</span></span><span style="color:var(--mose)">${ic('check')}</span></div>`);
+    });
+    return rows.join('');
+  }
   const subnav = () => { const n = Shop.open().length; return `<div class="subnav"><div class="seg big">${[['plan', 'Husplanen'], ['shop', 'Handleliste']].map(([k, nm]) => `<button class="${App.sub.hjem === k ? 'on' : ''}" data-a="go" data-tab="hjem" data-sub="${k}">${nm}${k === 'shop' ? `<span class="count num">${n || ''}</span>` : ''}</button>`).join('')}</div></div>`; };
 
   Views.hjem = () => {
@@ -35,7 +45,7 @@
       <div class="section-h"><h2>I dag</h2></div>
       ${App.smallThing({ home: true })}
       ${(() => { return `
-        <section class="card card-tight"><div class="list"><div class="sub-lbl">Hele uka</div>${ex.map((x, i) => `<button class="li tap ${x.done ? 'done' : ''}" data-a="tips" data-kind="extra" data-key="${x.i}" style="width:100%;text-align:left;min-height:44px;padding:8px 2px;${i < dw && !x.done ? 'opacity:.55' : ''}"><span class="faint" style="width:24px;font-size:.84rem;font-weight:600;${i === dw ? 'color:var(--blekk)' : ''}">${D.DAYS_S[i]}</span><span class="grow t" style="font-weight:${i === dw ? 600 : 400};font-size:.94rem">${esc(x.n)}</span>${x.done ? `<span style="color:var(--mose)">${ic('check')}</span>` : `<span class="faint">${ic('info')}</span>`}</button>`).join('')}</div></section>`; })()}
+        <section class="card card-tight"><div class="list"><div class="sub-lbl">Hele uka</div>${ex.map((x, i) => `<button class="li tap ${x.done ? 'done' : ''}" data-a="tips" data-kind="extra" data-key="${x.i}" style="width:100%;text-align:left;min-height:44px;padding:8px 2px;${i < dw && !x.done ? 'opacity:.55' : ''}"><span class="faint" style="width:24px;font-size:.84rem;font-weight:600;${i === dw ? 'color:var(--blekk)' : ''}">${D.DAYS_S[i]}</span><span class="grow t" style="font-weight:${i === dw ? 600 : 400};font-size:.94rem">${esc(x.n)}</span>${x.done ? `<span style="color:var(--mose)">${ic('check')}</span>` : `<span class="faint">${ic('info')}</span>`}</button>${alsoDone(x.d)}`).join('')}</div></section>`; })()}
 
       <div class="section-h"><h2>Daglige rutiner</h2><button class="link" data-a="editRoutines">Endre</button></div>
       <section class="card card-tight"><div class="list">${H.routines.map(r => { const on = rl.includes(r.id); return `<button class="li tap slim ${on ? 'on' : ''}" data-a="routine" data-id="${r.id}" style="width:100%;text-align:left"><span class="ck ${on ? 'on' : ''}">${ic('check')}</span><span class="grow t">${esc(r.n)}</span></button>`; }).join('')}</div></section>

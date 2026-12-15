@@ -24,6 +24,7 @@ Alt du gjør, gir **høydemeter**. Høydemeterne tar deg opp en rute med 19 nors
 | **Tips og utstyr** | Alle 79 husoppgavene har korte steg, ett tips som sparer tid og en liste over utstyret du trenger. Utstyr du mangler, legger du på handlelista med ett trykk, og du kan merke det du allerede har. |
 | **Handleliste** | Egen fane i Hjem. Du skriver inn varer fortløpende, får forslag fra det du ofte kjøper og kan dele lista. Når du krysser av utstyr fra tipsene som kjøpt, husker appen at du har det. |
 | **Årshjulet** | Det som er lurt å gjøre og kjøpe gjennom året i Norge. **24 sesongprosjekter**, som å bytte utstyr i boden, stenge utekranen før frosten, rense takrennene, bytte dekk, finne fram og rydde bort julepynten, gjøre klar ski, sykkel og turutstyr, og olje terrassen. Hvert prosjekt er delt i små steg som kan tas over flere dager, med tips, utstyr og innkjøp som kan legges på handlelista. Prosjektene ligger under «Sesongen nå» i Husplanen og vises som helgeprosjekt på I dag i helgene eller når fristen nærmer seg. **27 innkjøp**, som strøsand, brodder, røykvarslerbatterier, flåttfjerner og vimpler til 17. mai, foreslås på handlelista når det er tid. Du sier hva hjemmet har (bil, hage, enebolig, barn), og bare det som gjelder deg vises. |
+| **Ukesoppsummering** | Første gang du åpner appen i en ny uke, får du en oppsummering av forrige uke: varden og avataren, tallene for uka og opptil fem konkrete ting du kan være fornøyd med (ny topp, full varde, rekorder, høyere fart, aktive dager, ting hjemme, vaner, gode valg). Til slutt kommer ett vennlig tips til neste uke. Søndag kveld kan du se uka så langt, og alle ukene ligger i Fremgang → Statistikk. Tomme uker vises aldri automatisk. |
 | **Vekt** | Registrering med to trykk, en graf med snitt for sju dager, valgfri målvekt og trend per uke. |
 | **Statistikk** | Økter per uke, muskelbalanse, rekorder og vaner. |
 
@@ -71,6 +72,7 @@ js/mikro.js           mellom møter: øvelser, forslag og stille timer
 js/data-tips.js       tips og utstyr til husoppgavene
 js/data-sesong.js     årshjulet: innkjøp og sesongprosjekter
 js/sesong.js          sesongprosjekter og årshjulet
+js/ukesum.js          ukesoppsummering
 js/player.js          aktiv økt og intervallklokke
 js/onb.js             velkomst
 sw.js                 frakoblet bruk

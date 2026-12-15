@@ -1,8 +1,8 @@
 /* Driv – service worker: appen virker uten nett. Bytt VERSION når filene endres. */
-const VERSION = 'driv-v13';
+const VERSION = 'driv-v15';
 const CORE = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css', 'icons/icon.svg', 'icons/icon-192.png', 'icons/apple-touch-icon.png',
-  'js/data-ovelser.js', 'js/data-hjem.js', 'js/data-belonning.js', 'js/data-lop.js', 'js/data-tips.js', 'js/data-sesong.js', 'js/handle.js', 'js/mikro.js', 'js/sesong.js', 'js/editors.js', 'js/igang.js', 'js/icons.js', 'js/avatar.js', 'js/figure.js', 'js/store.js',
+  'js/data-ovelser.js', 'js/data-hjem.js', 'js/data-belonning.js', 'js/data-lop.js', 'js/data-tips.js', 'js/data-sesong.js', 'js/handle.js', 'js/mikro.js', 'js/sesong.js', 'js/ukesum.js', 'js/editors.js', 'js/igang.js', 'js/icons.js', 'js/avatar.js', 'js/figure.js', 'js/store.js',
   'js/engine.js', 'js/scene.js', 'js/ui.js', 'js/app.js', 'js/view-idag.js', 'js/player.js', 'js/view-trening.js',
   'js/view-hjem.js', 'js/view-fremgang.js', 'js/onb.js',
 ];

@@ -28,8 +28,6 @@
     const s = S(); const H = s.house; const t = D.today(); const dw = D.dow(t);
     const days = E.weekPlan();
     const ex = weekExtras();
-    const doneClean = days ? days.reduce((a, d) => a + d.filter(x => x.done).length, 0) : 0;
-    const doneExtra = ex.filter(x => x.done).length;
     const maint = E.maintList(); const due = maint.filter(m => m.over); const later = maint.filter(m => !m.over);
     const rl = H.routineLog[t] || [];
     const cleanRow = it => `<button class="li tap ${it.done ? 'done' : ''}" data-a="clean" data-key="${it.key}" style="width:100%;text-align:left"><span class="ck ${it.done ? 'on' : ''}">${ic('check')}</span><span class="grow"><span class="t" style="display:block">${esc(it.name)}</span><span class="s">${esc(it.room.name)} · ${it.min} min${it.day != null ? ' · fast dag' : ''}</span></span></button>`;
@@ -39,8 +37,18 @@
     return `<header class="top"><div><div class="eyebrow">Uke ${D.weekNo(t)}</div><h1 class="display">Husplanen</h1></div><button class="avatar" data-a="houseSetup" aria-label="Min bolig">${ic('house')}</button></header>
       ${subnav()}
       ${(n => n.length ? `<button class="season-hint" data-a="go" data-tab="hjem" data-sub="shop">${ic(Shop.seasonIcon())}<span class="grow">Lurt å kjøpe nå: <b>${esc(n[0].n.toLowerCase())}</b>${n.length > 1 ? ' og ' + (n.length - 1) + ' til' : ''}</span>${ic('chev')}</button>` : '')(Shop.seasonNow())}
-      <section class="card"><button class="flex week-btn" data-a="homeWeek" style="width:100%;text-align:left"><div style="position:relative">${UI.ring(doneExtra / 7, 74, 8, 'mose-ring')}<div style="position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-size:1.15rem" class="num">${doneExtra}</div></div>
-        <div class="grow"><div class="eyebrow">Denne uka</div><div style="font-family:var(--display);font-size:1.25rem;line-height:1.3;margin-top:2px">${doneExtra === 0 ? 'Ingen små ting ennå' : doneExtra === 1 ? 'Én liten ting gjort' : doneExtra + ' små ting gjort'}</div><div class="faint" style="font-size:.86rem">${doneClean ? 'Pluss ' + doneClean + ' fra vaskelista som bonus.' : 'Én liten ting om dagen holder. Resten er bonus.'}</div><div class="tip-link" style="margin-top:2px">Se hva du har gjort ${ic('chev')}</div></div></button></section>
+      ${(() => {
+        // Alt som er gjort hjemme denne uka, talt på samme måte som «Hele uka» og «Se hva du har gjort».
+        const ws = D.weekStart(t); const led = S().ledger.filter(e => e.d >= ws && e.d <= t);
+        const c = k => led.filter(e => e.k === k).length;
+        const small = c('extra'), bonus = c('clean'), vedl = c('maint'), steg = led.filter(e => e.k === 'sesong' && /^ss:/.test(e.ref || '')).length;
+        const total = small + bonus + vedl + steg;
+        const days = new Set(led.filter(e => ['extra', 'clean', 'maint', 'sesong'].includes(e.k)).map(e => e.d)).size;
+        const parts = [small ? (small === 1 ? 'én liten ting' : small + ' små ting') : '', bonus ? (bonus === 1 ? 'én bonusrunde' : bonus + ' bonusrunder') : '', vedl ? (vedl === 1 ? 'ett vedlikehold' : vedl + ' vedlikehold') : '', steg ? (steg === 1 ? 'ett sesongsteg' : steg + ' sesongsteg') : ''].filter(Boolean);
+        const sub = parts.length > 1 ? parts.slice(0, -1).join(', ') + ' og ' + parts[parts.length - 1] : parts[0] || '';
+        return `<section class="card"><button class="flex week-btn" data-a="homeWeek" style="width:100%;text-align:left"><div style="position:relative">${UI.ring(days / 7, 74, 8, 'mose-ring')}<div style="position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-size:1.15rem" class="num">${total}</div></div>
+        <div class="grow"><div class="eyebrow">Denne uka</div><div style="font-family:var(--display);font-size:1.25rem;line-height:1.3;margin-top:2px">${total === 0 ? 'Ingenting ennå' : total === 1 ? 'Én ting gjort hjemme' : total + ' ting gjort hjemme'}</div><div class="faint" style="font-size:.86rem">${total ? sub.charAt(0).toUpperCase() + sub.slice(1) + (days > 1 ? ', fordelt på ' + days + ' dager.' : '.') : 'Én liten ting om dagen holder. Resten er bonus.'}</div><div class="tip-link" style="margin-top:2px">Se hva du har gjort ${ic('chev')}</div></div></button></section>`;
+      })()}
 
       <div class="section-h"><h2>I dag</h2></div>
       ${App.smallThing({ home: true })}

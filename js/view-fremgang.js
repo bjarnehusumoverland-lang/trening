@@ -117,7 +117,9 @@
     const maxL = Math.max(...E.ORDER.map(g => gs[g].load), 1);
     const lifts = Object.values(DATA.EX).filter(ex => ['bb', 'db', 'machine'].includes(ex.load)).map(ex => ({ ex, b: E.best(ex.id) })).filter(x => x.b).sort((a, b) => b.b.v - a.b.v).slice(0, 8);
     const s = S();
-    return `<div class="stat-grid">
+    return `${Ukesum.archive()}
+      <div style="height:20px"></div>
+      <div class="stat-grid">
         <div class="stat"><b>${st.workouts}</b><span>økter totalt</span></div>
         <div class="stat"><b>${st.streak}</b><span>uker på rad med full varde</span></div>
         <div class="stat"><b>${st.prs}</b><span>personlige rekorder</span></div>

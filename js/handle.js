@@ -29,6 +29,12 @@
       if (it.done && it.gear) gear()[it.gear] = 'har';
       Store.save(); return it;
     },
+    rename(id, n) {
+      const it = list().find(i => i.id === id); n = String(n || '').trim(); if (!it || !n) return null;
+      const h = S().shopHist = S().shopHist || {}; const ok = norm(it.n), nk = norm(n);
+      if (ok !== nk && h[ok]) { h[nk] = { n: n[0].toUpperCase() + n.slice(1), c: h[ok].c + (h[nk] ? h[nk].c : 0), ts: Date.now() }; delete h[ok]; }
+      it.n = n[0].toUpperCase() + n.slice(1); Store.save(); return it;
+    },
     remove(id) { const it = list().find(i => i.id === id); S().shop = list().filter(i => i.id !== id); Store.save(); return it; },
     clearDone() { const n = list().filter(i => i.done).length; S().shop = list().filter(i => !i.done); Store.save(); return n; },
     // Det du ofte kjøper og som ikke står på lista nå.
@@ -167,13 +173,13 @@
   // ---------- handlelista som visning (Hjem → Handleliste) ----------
   function row(i) {
     const sub = i.src ? `Til «${esc(i.src)}»` : i.note ? esc(i.note) : '';
-    return `<div class="li shop-row ${i.done ? 'done' : ''}"><button class="shop-main" data-a="shopToggle" data-id="${i.id}"><span class="ck ${i.done ? 'on' : ''}">${ic('check')}</span><span class="grow"><span class="t">${esc(i.n)}</span>${sub ? `<span class="s">${sub}</span>` : ''}</span></button><button class="icon-btn sm" data-a="shopDel" data-id="${i.id}" aria-label="Fjern ${esc(i.n)}">${ic('x')}</button></div>`;
+    return `<div class="li shop-row ${i.done ? 'done' : ''}" data-row="${i.id}"><button class="ck-btn" data-a="shopToggle" data-id="${i.id}" aria-label="${i.done ? 'Angre kjøpt' : 'Kryss av som kjøpt'}: ${esc(i.n)}"><span class="ck ${i.done ? 'on' : ''}">${ic('check')}</span></button><button class="shop-name" data-a="shopEdit" data-id="${i.id}" aria-label="Endre ${esc(i.n)}"><span class="t">${esc(i.n)}</span>${sub ? `<span class="s">${sub}</span>` : ''}</button><button class="icon-btn sm" data-a="shopDel" data-id="${i.id}" aria-label="Fjern ${esc(i.n)}">${ic('x')}</button></div>`;
   }
   function body() {
     const items = list(); const open = items.filter(i => !i.done); const done = items.filter(i => i.done);
     const sug = Shop.suggestions();
     return `${sug.length ? `<div class="hscroll shop-sug" aria-label="Ofte kjøpt">${sug.map(x => `<button class="chip" data-a="shopAdd" data-n="${esc(x.n)}">${ic('plus')} ${esc(x.n)}</button>`).join('')}</div>` : ''}
-      <section class="card card-tight mt">${open.length ? `<div class="list">${open.map(row).join('')}</div>` : `<p class="empty">Lista er tom. Skriv inn det du trenger, eller legg til utstyr fra tipsene i Husplanen.</p>`}
+      <section class="card card-tight mt">${open.length ? `<div class="list">${open.map(row).join('')}</div><p class="faint shop-hint">Trykk på en vare for å endre den.</p>` : `<p class="empty">Lista er tom. Skriv inn det du trenger, eller legg til utstyr fra tipsene i Husplanen.</p>`}
         ${done.length ? `<details class="more"${App.shopDoneOpen ? ' open' : ''}><summary class="tune-btn" data-a="shopDoneOpen">I kurven (${done.length}) ${ic('down')}</summary><div class="list">${done.map(row).join('')}</div><button class="btn ghost small" style="margin:8px 0 4px" data-a="shopClear">Tøm kurven</button></details>` : ''}
       </section>
       ${seasonBlock()}`;
@@ -197,6 +203,25 @@
   A.shopToggle = el => {
     const it = Shop.toggle(el.dataset.id); refresh(); UI.haptic(6);
     if (it && it.done && it.gear) UI.toast(esc(it.n) + ' er lagt til i utstyret ditt.', { icon: 'check' });
+  };
+  // Endre en vare: navnet blir et felt. Enter eller trykk utenfor lagrer, Esc avbryter, tomt felt fjerner varen.
+  A.shopEdit = el => {
+    const it = list().find(i => i.id === el.dataset.id); if (!it) return;
+    const f = document.createElement('form'); f.className = 'shop-edit';
+    f.innerHTML = `<input class="input" value="${esc(it.n)}" aria-label="Endre vare" enterkeyhint="done" autocomplete="off">`;
+    el.replaceWith(f);
+    const inp = f.querySelector('input'); inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length);
+    let done = false;
+    const finish = save => {
+      if (done) return; done = true;
+      const v = inp.value.trim();
+      if (save && !v) { const gone = Shop.remove(it.id); refresh(); UI.toast(esc(gone.n) + ' er fjernet.', { icon: 'trash', undo: () => { list().unshift(gone); Store.save(); refresh(); } }); return; }
+      if (save && v !== it.n) { Shop.rename(it.id, v); UI.haptic(6); }
+      refresh();
+    };
+    f.addEventListener('submit', e => { e.preventDefault(); finish(true); });
+    inp.addEventListener('blur', () => finish(true));
+    inp.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); finish(false); } });
   };
   A.shopDel = el => { const it = Shop.remove(el.dataset.id); refresh(); if (it) UI.toast(esc(it.n) + ' er fjernet.', { icon: 'trash', undo: () => { list().unshift(it); Store.save(); refresh(); } }); };
   A.shopClear = () => { const n = Shop.clearDone(); App.shopDoneOpen = false; refresh(); UI.toast(n === 1 ? 'Én vare er fjernet fra kurven.' : n + ' varer er fjernet fra kurven.', { icon: 'check' }); };
